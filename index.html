@@ -2,7 +2,10 @@
 <!--
 =====================================================================
  CLIMA PARA INSTALADORES · RavenTechs
- Versión: 2.3.0 (beta) · Fecha: 30/11/2026
+ Versión: 2.3.1 (beta) · Fecha: 30/11/2026
+
+ CAMBIOS 2.3.1
+  - Límites de calor de fábrica: amarillo 28 °C, rojo 32 °C (pedido del titular)
 
  CAMBIOS 2.3.0
   - Sol y temperatura pesan igual que la lluvia en el semáforo
@@ -969,7 +972,7 @@ footer{font-size:11.5px;color:var(--muted);text-align:center;padding:6px 8px 4px
 <script type="application/json" id="appConfig">
 {
  "config": {
-  "version": "2.3.0",
+  "version": "2.3.1",
   "apiClima": "https://api.open-meteo.com/v1/forecast",
   "apiGeo": "https://geocoding-api.open-meteo.com/v1/search",
   "mapaUrl": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
@@ -986,8 +989,8 @@ footer{font-size:11.5px;color:var(--muted);text-align:center;padding:6px 8px 4px
   "firebase": null
  },
  "perfiles": {
-  "normal": {"probY":30,"probR":65,"mmY":0.1,"mmR":1,"gustY":40,"gustR":55,"heatY":32,"heatR":39,"coldY":8,"coldR":2,"uvY":6,"uvR":11},
- "altura": {"probY":20,"probR":50,"mmY":0.1,"mmR":0.5,"gustY":28,"gustR":45,"heatY":32,"heatR":39,"coldY":8,"coldR":2,"uvY":6,"uvR":11}
+  "normal": {"probY":30,"probR":65,"mmY":0.1,"mmR":1,"gustY":40,"gustR":55,"heatY":28,"heatR":32,"coldY":8,"coldR":2,"uvY":6,"uvR":11},
+ "altura": {"probY":20,"probR":50,"mmY":0.1,"mmR":0.5,"gustY":28,"gustR":45,"heatY":28,"heatR":32,"coldY":8,"coldR":2,"uvY":6,"uvR":11}
  }
 }
 </script>
