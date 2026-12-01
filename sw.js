@@ -1,4 +1,4 @@
-/* Clima para Instaladores · service worker · v2.2.0 (30/11/2026)
+/* Clima para Instaladores · service worker · v2.3.0 (30/11/2026)
    Modo "red primero": si hay conexión siempre llega la versión nueva.
    Solo guarda los archivos propios de la app. NO guarda mapa ni pronóstico
    (el mapa de OpenStreetMap no permite uso sin conexión; el último pronóstico
