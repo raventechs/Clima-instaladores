@@ -2,7 +2,11 @@
 <!--
 =====================================================================
  CLIMA PARA INSTALADORES · RavenTechs
- Versión: 2.3.1 (beta) · Fecha: 30/11/2026
+ Versión: 2.3.2 (beta) · Fecha: 01/12/2026
+
+ CAMBIOS 2.3.2
+  - Índice UV de fábrica: amarillo 6, rojo 8 (referencia: tareas al aire libre de 2 a 3 h)
+  - Con UV 3 a 5 recuerda usar protección, sin cambiar el color
 
  CAMBIOS 2.3.1
   - Límites de calor de fábrica: amarillo 28 °C, rojo 32 °C (pedido del titular)
@@ -972,7 +976,7 @@ footer{font-size:11.5px;color:var(--muted);text-align:center;padding:6px 8px 4px
 <script type="application/json" id="appConfig">
 {
  "config": {
-  "version": "2.3.1",
+  "version": "2.3.2",
   "apiClima": "https://api.open-meteo.com/v1/forecast",
   "apiGeo": "https://geocoding-api.open-meteo.com/v1/search",
   "mapaUrl": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
@@ -989,8 +993,8 @@ footer{font-size:11.5px;color:var(--muted);text-align:center;padding:6px 8px 4px
   "firebase": null
  },
  "perfiles": {
-  "normal": {"probY":30,"probR":65,"mmY":0.1,"mmR":1,"gustY":40,"gustR":55,"heatY":28,"heatR":32,"coldY":8,"coldR":2,"uvY":6,"uvR":11},
- "altura": {"probY":20,"probR":50,"mmY":0.1,"mmR":0.5,"gustY":28,"gustR":45,"heatY":28,"heatR":32,"coldY":8,"coldR":2,"uvY":6,"uvR":11}
+  "normal": {"probY":30,"probR":65,"mmY":0.1,"mmR":1,"gustY":40,"gustR":55,"heatY":28,"heatR":32,"coldY":8,"coldR":2,"uvY":6,"uvR":8},
+ "altura": {"probY":20,"probR":50,"mmY":0.1,"mmR":0.5,"gustY":28,"gustR":45,"heatY":28,"heatR":32,"coldY":8,"coldR":2,"uvY":6,"uvR":8}
  }
 }
 </script>
@@ -1458,7 +1462,8 @@ function buildAdvice(an){
    an.ranked.slice(0,3).forEach(r=>{if(r.sum&&r.sum.reasons[0])reasons.push(r.p.nombre+': '+reasonText(r.sum.reasons[0]))});
    care.push('Alternativas: tareas interiores, reprogramar, o revisar otro día en la pestaña Días.')}
   if((st==='r'||st==='y')&&!t.over){for(let h=S.duracion-1;h>=2;h--){let best=null;an.ranked.forEach(r=>r.blocks.forEach(b=>{if(!best&&b[1]-b[0]>=h*60)best=[r,b]}));if(best){care.push(`Sí hay un bloque favorable de al menos ${h} h en ${best[0].p.nombre}: ${hm(best[1][0])}–${hm(best[1][1])}.`);break}}}
-  if(!t.over){care.push(...criticalBands(t));
+  if(!t.over){if(S.tarea==='sol'&&(st==='g'||st==='y')&&s.uv>=3&&s.uv<S.limites.uvY)care.push(`UV hasta ${fnum(s.uv)} en la ventana: usá protector solar y gorra aunque no cambie el semáforo.`);
+   care.push(...criticalBands(t));
    if(S.tarea==='sol'&&(st==='y'||st==='r')){const sh=an.ranked.map(r=>analyzePlace(r.p,an.date,'sombra')).find(r=>r.green);if(sh)care.push(`Si conseguís sombra, en ${sh.p.nombre} habría ventana favorable ${hm(sh.green.s)}–${hm(sh.green.end)}.`)}}
   an.ranked.forEach(r=>{if((r.st==='g'||r.st==='y')&&r.win){const bad=r.slots.find(x=>x.st==='r'&&!x.past&&x.h*60>=r.win.s);if(bad)care.push(`En ${r.p.nombre} empeora desde las ${pad(bad.h)} h${bad.reasons[0]?' ('+bad.reasons[0].label.split(':')[0].toLowerCase()+')':''}.`)}});
  }else{
