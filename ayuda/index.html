@@ -1,0 +1,80 @@
+<!doctype html>
+<!-- Instructivo · Clima para Instaladores · v2.1.0 · 30/11/2026 -->
+<html lang="es-AR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Instructivo · Clima para Instaladores</title>
+<style>
+body{margin:0;background:#eef2f8;color:#101b2d;font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+main{max-width:720px;margin:auto;padding:16px}
+header{background:#12315c;color:#fff;border-radius:18px;padding:18px;display:flex;gap:14px;align-items:center}
+header img{width:56px;height:56px}h1{font-size:21px;margin:0}header p{margin:2px 0 0;opacity:.85;font-size:13px}
+section{background:#fff;border:1px solid #d5deeb;border-radius:16px;padding:4px 18px 12px;margin-top:12px;break-inside:avoid}
+h2{font-size:17px;color:#12315c}li{margin:5px 0}
+table{width:100%;border-collapse:collapse;font-size:14px}td{border-bottom:1px solid #d5deeb;padding:7px 4px;vertical-align:top}
+.k{display:inline-block;border-radius:99px;padding:2px 9px;font-weight:700;font-size:12px;white-space:nowrap}
+.g{background:#dcf5e9;color:#087a4f}.y{background:#fff0c9;color:#8a5a00}.r{background:#ffe1e5;color:#bd1f36}.u{background:#e6ebf3;color:#4f5d73}
+.nav{display:flex;gap:8px;margin-top:12px}.nav a{flex:1;text-align:center;background:#1d5fc4;color:#fff;border-radius:12px;padding:11px;text-decoration:none;font-weight:700}
+footer{font-size:12px;color:#4d5d76;text-align:center;padding:14px}
+@page{size:A4;margin:12mm}
+@media print{body{background:#fff;font-size:12.5px}main{max-width:none;padding:0}.nav{display:none}header{-webkit-print-color-adjust:exact;print-color-adjust:exact}.k{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body><main>
+<header><img src="../icons/icon.svg" alt=""><div><h1>Clima para Instaladores</h1><p>Instructivo rápido · pronóstico convertido en decisiones</p></div></header>
+<div class="nav"><a href="../">← Volver a la app</a><a href="Guia-ClimaInstaladores.pdf" download>Descargar PDF</a></div>
+
+<section><h2>1. Primeros pasos</h2><ol>
+<li>Abrí <b>Ajustes</b> y escribí el nombre de tu negocio y tu nombre.</li>
+<li>En <b>Mapa → 🕗 Mi jornada</b> elegí la hora de <b>llegada</b>, la duración de la <b>instalación</b> (2 a 5 h) y el <b>fin de jornada</b>.</li>
+<li>En <b>Mapa</b> tocá <b>＋ Localidad</b>, escribí el nombre y elegí el resultado correcto.</li>
+<li>Para probar sin cargar nada: <b>Ajustes → Modo Práctica → Cargar ejemplo</b>.</li></ol></section>
+
+<section><h2>2. Zonas de cobertura</h2><ol>
+<li>En <b>Mapa</b> tocá <b>✏️ Dibujar zona</b>.</li>
+<li>Tocá el mapa en cada esquina (mínimo 3). Usá <b>↶ Deshacer</b> si te equivocás.</li>
+<li>Tocá <b>✓ Terminar</b> y poné un nombre. Podés crear varias zonas.</li>
+<li>En <b>Mi cobertura → Opciones</b> podés editar el límite, renombrar, pausar o eliminar.</li>
+<li>Al editar: arrastrá los puntos verdes, tocá un punto blanco para sumar un vértice y mantené apretado un verde para borrarlo.</li>
+<li>Cada localidad se marca como <b>Dentro</b> o <b>Fuera</b> de tu cobertura.</li></ol></section>
+
+<section><h2>3. Cómo leer el semáforo</h2><table>
+<tr><td><span class="k g">✓ Favorable</span></td><td>Todos los valores están debajo de tus límites.</td></tr>
+<tr><td><span class="k y">! Condicionado</span></td><td>Algún valor llegó al límite amarillo. Revisá antes de salir.</td></tr>
+<tr><td><span class="k r">✕ Evitar exteriores</span></td><td>Algún valor llegó al límite rojo, o hay tormenta, lluvia intensa o lluvia helada.</td></tr>
+<tr><td><span class="k u">? Sin datos</span></td><td>Falta información. La app no la completa ni la inventa.</td></tr></table>
+<p><b>Límites de fábrica (perfil Normal):</b></p><table>
+<tr><td><b>Medición</b></td><td><b>Amarillo desde</b></td><td><b>Rojo desde</b></td></tr>
+<tr><td>Probabilidad de lluvia</td><td>30 %</td><td>65 %</td></tr>
+<tr><td>Lluvia prevista</td><td>0,1 mm/h</td><td>1 mm/h</td></tr>
+<tr><td>Viento</td><td>28 km/h</td><td>40 km/h</td></tr>
+<tr><td>Ráfagas</td><td>35 km/h</td><td>55 km/h</td></tr></table>
+<p>El perfil <b>Altura</b> es más estricto (probabilidad 20/50 %, lluvia 0,1/0,5 mm, viento 20/30, ráfagas 28/45). Con <b>Propio</b> ajustás cada valor. Son criterios orientativos, no una norma de seguridad.</p></section>
+
+<section><h2>4. Organizar la jornada</h2><ul>
+<li><b>Mapa → Recomendación</b> indica por dónde empezar, la ventana horaria y el porqué.</li>
+<li>Una <b>ventana</b> es un período seguido igual a tu duración de instalación, entre la llegada y el fin de jornada.</li>
+<li><b>Exterior</b> evalúa todo el período. <b>Interior</b> evalúa el traslado y avisa si hay tormenta.</li>
+<li><b>Días</b> muestra los próximos días y compara localidades hora por hora.</li>
+<li><b>Gráficos</b> muestra temperatura, probabilidad y cantidad de lluvia, viento y ráfagas. Tocá un gráfico para ver el valor.</li>
+<li><b>Consultar</b> sirve para cualquier localidad, aunque esté fuera de tu zona.</li>
+<li><b>Enviar mi plan</b> y <b>Avisar a un cliente</b> arman un mensaje de WhatsApp que podés editar o copiar.</li></ul></section>
+
+<section><h2>5. Instalar en Android</h2><ol>
+<li>Abrí la dirección de la app en <b>Chrome</b>.</li>
+<li>Tocá el aviso <b>Instalar</b>, o el menú <b>⋮ → Instalar app</b>.</li>
+<li>El ícono queda en la pantalla principal.</li></ol></section>
+
+<section><h2>6. Copia de seguridad</h2><ul>
+<li>Todo se guarda solo en tu celular.</li>
+<li><b>Ajustes → Copia de seguridad → Descargar</b> genera un archivo. Guardalo en Drive o mandátelo.</li>
+<li><b>Restaurar archivo</b> recupera la configuración en otro celular.</li>
+<li>La app conserva copias automáticas de los últimos 7 días en que la usaste.</li>
+<li>Si borrás los datos del navegador se borran también las copias internas: descargá la tuya.</li></ul></section>
+
+<section><h2>7. Sin conexión y avisos importantes</h2><ul>
+<li>Sin internet se muestra el último pronóstico descargado, con su fecha y hora. El mapa de fondo puede no verse.</li>
+<li>Con datos de más de 3 horas aparece un aviso; con más de 12 horas la app no recomienda.</li>
+<li>Un pronóstico puede cambiar. Consultá las <a href="https://www.smn.gob.ar/alertas">alertas oficiales del SMN</a> y evaluá la seguridad en el lugar.</li></ul></section>
+<footer>Pronóstico: Weather data by Open-Meteo.com (CC BY 4.0) · Localidades: Open-Meteo / GeoNames · Mapa © colaboradores de OpenStreetMap · RavenTechs · v2.1.0 beta</footer>
+</main></body></html>
