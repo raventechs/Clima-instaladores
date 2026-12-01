@@ -2,7 +2,12 @@
 <!--
 =====================================================================
  CLIMA PARA INSTALADORES · RavenTechs
- Versión: 2.3.2 (beta) · Fecha: 01/12/2026
+ Versión: 2.4.0 (beta) · Fecha: 01/12/2026
+
+ CAMBIOS 2.4.0
+  - Vista rápida en el mapa: UV, lluvia y ráfagas de las próximas 3 horas por localidad
+  - Calor y frío aparecen solo si pasan el límite; etiquetas sin superponerse
+  - Botón para ocultarla
 
  CAMBIOS 2.3.2
   - Índice UV de fábrica: amarillo 6, rojo 8 (referencia: tareas al aire libre de 2 a 3 h)
@@ -794,6 +799,11 @@ h2{font-size:16px;margin:0 0 10px}h3{font-size:14px;margin:14px 0 7px}
 .drawbar button{box-shadow:0 4px 16px #0007;padding:8px 5px;font-size:13px}
 .pin{display:flex;align-items:center;gap:4px;width:max-content;max-width:150px;transform:translate(-50%,-50%);background:var(--panel);color:var(--txt);border:2px solid var(--u);border-radius:99px;padding:3px 9px 3px 4px;font:700 11.5px system-ui;box-shadow:0 3px 10px #0008;white-space:nowrap}
 .pin em{font-style:normal;overflow:hidden;text-overflow:ellipsis}.pin.g{border-color:var(--g)}.pin.y{border-color:var(--y)}.pin.r{border-color:var(--r)}.pin.out{border-style:dashed}.pin.mini{padding:2px}.pin.top{box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 55%,transparent),0 3px 10px #0008;z-index:2}
+.mapq{position:absolute;left:9px;top:9px;z-index:450;background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:99px;padding:5px 11px;min-height:34px;font:700 12px system-ui;box-shadow:0 3px 10px #0007}.mapq.on{border-color:var(--accent2)}.mapwrap.full .mapq{display:none}
+@media(max-width:879px){.mapwrap.q:not(.full) #map{height:max(340px,50vh)}}.mapq:not([hidden])~.mapmsg{top:50px}.mapwrap.full .mapq:not([hidden])~.mapmsg{top:calc(9px + env(safe-area-inset-top))}.qc.slim{height:23px}.mapmsg{pointer-events:none}
+.qk{position:relative;width:0;height:0}.qk .qd{position:absolute;left:-11px;top:-11px;display:block;width:22px;height:22px;border-radius:50%;background:var(--panel);box-shadow:0 2px 8px #0009}.qk .qd .dot{width:22px;height:22px;font-size:12px;border-width:2px}.qk.top .qd{box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 55%,transparent),0 2px 8px #0009}
+.qc{position:absolute;box-sizing:border-box;height:38px;overflow:hidden;background:var(--panel);color:var(--txt);border:2px solid var(--u);border-radius:10px;padding:2px 3px;font:700 11px/15px system-ui;text-align:center;white-space:nowrap;box-shadow:0 3px 10px #0008}.qc.g{border-color:var(--g)}.qc.y{border-color:var(--y)}.qc.r{border-color:var(--r)}.qc.out{border-style:dashed}
+.qc em{display:block;font-style:normal;overflow:hidden;text-overflow:ellipsis}.qc div{display:flex;justify-content:center;gap:4px}.qc span{border-radius:4px;padding:0 2px}.qc span.y{background:var(--y-bg);color:var(--y);box-shadow:inset 0 0 0 1px var(--y)}.qc span.r{background:var(--r-bg);color:var(--r);box-shadow:inset 0 0 0 1px var(--r)}
 .vtx{width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:#30d6a0;border:3px solid #fff;box-shadow:0 1px 6px #000a}
 .vtx.mid{width:16px;height:16px;margin:-8px 0 0 -8px;background:#fff;border:3px solid #30d6a0;opacity:.85}
 .leaflet-container{font:13px system-ui}.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--panel);color:var(--txt)}
@@ -893,6 +903,7 @@ footer{font-size:11.5px;color:var(--muted);text-align:center;padding:6px 8px 4px
   <div class="mapwrap" id="mapwrap">
    <div class="mapbox">
     <div id="map" aria-label="Mapa de cobertura"></div>
+    <button class="mapq" id="mapQ" data-act="vista3h" hidden></button>
     <div class="mapmsg" id="mapMsg" hidden></div>
     <button class="maphead" id="mapHead" data-act="seeReco" hidden></button>
    </div>
@@ -976,7 +987,7 @@ footer{font-size:11.5px;color:var(--muted);text-align:center;padding:6px 8px 4px
 <script type="application/json" id="appConfig">
 {
  "config": {
-  "version": "2.3.2",
+  "version": "2.4.0",
   "apiClima": "https://api.open-meteo.com/v1/forecast",
   "apiGeo": "https://geocoding-api.open-meteo.com/v1/search",
   "mapaUrl": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
@@ -1038,7 +1049,7 @@ addEventListener('unhandledrejection',e=>logError('promesa',e.reason));
 function toast(msg,ms=2800){const t=$('toast');t.textContent=msg;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,ms)}
 
 /* ============ ESTADO Y GUARDADO ============ */
-const defaults=()=>({v:2,negocio:'',instalador:'',llegada:'08:30',duracion:3,fin:'18:00',tarea:'sol',perfil:'normal',limites:{...PRESETS.normal},tema:'auto',zonas:[],lugares:[],filtro:'all',recientes:[]});
+const defaults=()=>({v:2,negocio:'',instalador:'',llegada:'08:30',duracion:3,fin:'18:00',tarea:'sol',vista3h:true,perfil:'normal',limites:{...PRESETS.normal},tema:'auto',zonas:[],lugares:[],filtro:'all',recientes:[]});
 const okCoord=(la,lo)=>isNum(la)&&isNum(lo)&&Math.abs(la)<=90&&Math.abs(lo)<=180;
 const str=(s,n=80)=>typeof s==='string'?s.slice(0,n):'';
 const okId=i=>typeof i==='string'&&/^[a-z0-9_-]{1,40}$/i.test(i);
@@ -1050,6 +1061,7 @@ function sanitize(src){
  if(/^([01]\d|2[0-3]):[0-5]\d$/.test(src.llegada))s.llegada=src.llegada;
  if(/^([01]\d|2[0-4]):[0-5]\d$/.test(src.fin))s.fin=src.fin;
  if([2,3,4,5].includes(Number(src.duracion)))s.duracion=Number(src.duracion);
+ if(typeof src.vista3h==='boolean')s.vista3h=src.vista3h;
  if(['sol','sombra','int'].includes(src.tarea))s.tarea=src.tarea;   // el antiguo 'ext' queda en 'sol'
  if(['normal','altura','propio'].includes(src.perfil))s.perfil=src.perfil;
  /* perfiles de fábrica: siempre los valores vigentes. "Propio": se respetan los del usuario */
@@ -1295,33 +1307,82 @@ const tiles=L.tileLayer(CONFIG.mapaUrl,{maxZoom:19,attribution:CONFIG.mapaAtrib,
 tiles.on('tileerror',()=>{if(!tileErr){tileErr=true;mapMsg('El mapa de fondo no cargó. Tus zonas y datos siguen disponibles.')}});
 tiles.on('tileload',()=>{if(tileErr){tileErr=false;if(!drawing)mapMsg('')}});
 const zoneLayer=L.layerGroup().addTo(map),placeLayer=L.layerGroup().addTo(map),extraLayer=L.layerGroup().addTo(map),drawLayer=L.layerGroup().addTo(map);
-function mapMsg(t){$('mapMsg').textContent=t;$('mapMsg').hidden=!t}
+function mapMsg(t){const e=$('mapMsg'),was=e.hidden;e.textContent=t;e.hidden=!t;if(was!==e.hidden)map.fire('moveend')} /* reubica las etiquetas */
 const pinIcon=(st,name,cls,mini)=>L.divIcon({className:'',iconSize:[0,0],html:`<div class="pin ${st} ${cls||''}${mini?' mini':''}">${dot(st)}${mini?'':`<em>${esc(name)}</em>`}</div>`});
+/* ---- vista rápida: las próximas 3 horas en cada localidad ---- */
+const addDays=(d,n)=>new Date(Date.parse(d+'T12:00:00Z')+n*864e5).toISOString().slice(0,10);
+/* hoy: desde la hora actual · otro día: desde la hora de llegada */
+function glance(p){
+ const e=entry(p);if(!e)return null;
+ const n=nowAt(e.data),date=selDate||n.date,today=date===n.date,h0=Math.floor((today?n.min:jornada().a)/60),mode=S.tarea==='int'?'int':extMode();
+ const s=summarize([0,1,2].map(k=>slot(e.data,h0+k<24?date:addDays(date,1),(h0+k)%24,mode)));
+ const lvl=(...ks)=>{const r=s.reasons.filter(r=>ks.includes(r.k));return r.some(r=>r.lvl==='r')?'r':r.length?'y':''};
+ const items=[];
+ if(mode!=='int')items.push({i:'☀️',v:fnum(s.uv),l:lvl('uv'),t:'UV'});
+ items.push({i:lvl('code')==='r'?'⛈':'🌧',v:fnum(s.prob)+'%',l:lvl('prob','mm','code'),t:'lluvia'});
+ items.push({i:'💨',v:fnum(s.gust),l:lvl('gust'),t:'ráfagas',u:' km/h'});
+ if(lvl('heat'))items.push({i:'🔥',v:fnum(s.heat)+'°',l:lvl('heat'),t:'calor'});
+ if(lvl('cold'))items.push({i:'❄️',v:fnum(s.cold)+'°',l:lvl('cold'),t:'frío'});
+ const period=(today?'Próx. 3 h':dayName(date,true))+' · '+pad(h0)+'–'+pad((h0+3)%24)+' h';
+ return {st:s.st,items,period,today};
+}
+const textW=(()=>{const c=document.createElement('canvas').getContext('2d');return t=>{if(!c)return t.length*7;c.font='700 11px system-ui';return c.measureText(t).width}})();
+/* busca lugar para la etiqueta alrededor del punto, sin pisar nada */
+function freeSpot(pt,w,h,taken,size){
+ const g=13,l=pt.x-11,c=pt.x-w/2,r=pt.x+11-w,up=pt.y-h-g,down=pt.y+g,mid=pt.y-h/2;
+ return [[c,up],[c,down],[pt.x+g,mid],[pt.x-w-g,mid],[l,up],[r,up],[l,down],[r,down]].map(([x,y])=>({x,y,w,h}))
+  .find(b=>b.x>=2&&b.y>=2&&b.x+b.w<=size.x-2&&b.y+b.h<=size.y-2&&!taken.some(q=>b.x<q.x+q.w&&b.x+b.w>q.x&&b.y<q.y+q.h&&b.y+b.h>q.y))||null;
+}
+function glanceIcon(g,name,cls,pt,box){
+ const card=box?`<div class="qc ${g.st} ${cls}${box.slim?' slim':''}" style="left:${Math.round(box.x-pt.x)}px;top:${Math.round(box.y-pt.y)}px;width:${box.w}px">${box.slim?'':`<em>${esc(name)}</em>`}<div>${g.items.map(x=>`<span class="${x.l}">${x.i}${x.v}</span>`).join('')}</div></div>`:'';
+ return L.divIcon({className:'',iconSize:[0,0],html:`<div class="qk ${cls}"><span class="qd">${dot(g.st)}</span>${card}</div>`});
+}
+function renderGlanceBtn(g){
+ const b=$('mapQ');b.hidden=!g||!!drawing;if(b.hidden)return;
+ $('mapwrap').classList.toggle('q',S.vista3h);
+ b.textContent='⏱ '+(S.vista3h?g.period+' ✕':'Ver 3 h');b.classList.toggle('on',S.vista3h);
+ b.setAttribute('aria-pressed',S.vista3h);
+}
 function drawMapLayers(an){
  zoneLayer.clearLayers();placeLayer.clearLayers();
  S.zonas.forEach(z=>{if(drawing&&drawing.id===z.id)return;L.polygon(z.puntos,{color:z.color,weight:3,fillColor:z.color,fillOpacity:z.activa?.14:.03,dashArray:z.activa?null:'6 7',interactive:!drawing}).addTo(zoneLayer).bindTooltip(esc(z.nombre),{sticky:true})});
- const boxes=[],isTop=p=>!!(an&&an.top&&an.top.p.id===p.id);
- S.lugares.slice().sort((a,b)=>isTop(b)-isTop(a)).forEach(p=>{const r=an&&an.all.find(x=>x.p.id===p.id)||analyzePlace(p,selDate||today()),st=S.tarea==='int'?(r.intSt||'u'):r.st,top=isTop(p);
+ const boxes=[],isTop=p=>!!(an&&an.top&&an.top.p.id===p.id),list=S.lugares.slice().sort((a,b)=>isTop(b)-isTop(a));
+ /* zonas ocupadas: cada punto, el botón, el zoom y el resumen inferior */
+ const size=map.getSize(),taken=[{x:0,y:0,w:170,h:48},{x:size.x-50,y:0,w:50,h:86},{x:0,y:size.y-78,w:size.x,h:78},
+  ...list.map(p=>{const q=map.latLngToContainerPoint([p.lat,p.lon]);return {x:q.x-11,y:q.y-11,w:22,h:22}})];
+ const msg=$('mapMsg');if(!msg.hidden&&msg.offsetHeight)taken.push({x:0,y:0,w:size.x-50,h:msg.offsetHeight+54});
+ let first=null;
+ list.forEach(p=>{const r=an&&an.all.find(x=>x.p.id===p.id)||analyzePlace(p,selDate||today()),st=S.tarea==='int'?(r.intSt||'u'):r.st,top=isTop(p);
   /* si el nombre taparía otro marcador, se muestra solo el semáforo */
   const pt=map.latLngToContainerPoint([p.lat,p.lon]),w=Math.min(150,34+p.nombre.length*7),hit=boxes.some(q=>Math.abs(q.x-pt.x)<(q.w+w)/2&&Math.abs(q.y-pt.y)<28);
   boxes.push({x:pt.x,y:pt.y,w:hit?26:w});
-  const m=L.marker([p.lat,p.lon],{icon:pinIcon(st,p.nombre,(r.cov.k==='out'?'out ':'')+(top?'top':''),hit),zIndexOffset:top?1000:0,keyboard:true,title:p.nombre}).addTo(placeLayer);
+  const cls=(r.cov.k==='out'?'out ':'')+(top?'top':''),g=glance(p);first=first||g;
+  let ic;
+  if(S.vista3h&&g&&!drawing){
+   /* primero con nombre; si no entra, solo los valores; si tampoco, queda el color */
+   const vw=g.items.reduce((a,x)=>a+textW(x.i+x.v)+8,6)+4,w=Math.ceil(Math.max(vw,Math.min(textW(p.nombre)+16,112),64));
+   let box=freeSpot(pt,w,38,taken,size);
+   if(!box){box=freeSpot(pt,Math.ceil(vw),23,taken,size);if(box)box.slim=true}
+   if(box)taken.push(box);ic=glanceIcon(g,p.nombre,cls,pt,box);
+  }else ic=pinIcon(st,p.nombre,cls,hit);
+  const m=L.marker([p.lat,p.lon],{icon:ic,zIndexOffset:top?1000:0,keyboard:true,title:p.nombre}).addTo(placeLayer);
   m.on('click',()=>{if(drawing){addVertex([p.lat,p.lon]);return}
    const w=r.win,txt=S.tarea==='int'?'Interior · traslado '+ST[st].t.toLowerCase():ST[st].t+(w&&(st==='g'||st==='y')?' '+hm(w.s)+'–'+hm(w.end):'');
-   m.unbindPopup().bindPopup(`<b>${esc(p.nombre)}</b><br>${esc(txt)}<br><small>${esc(r.cov.txt)}</small><br><button class="mini" data-act="goChart" data-id="${p.id}" style="margin-top:6px">Ver gráficos</button>`).openPopup()});
+   m.unbindPopup().bindPopup(`<b>${esc(p.nombre)}</b><br>${esc(txt)}${g?`<br><small>${esc(g.period)} (${ST[g.st].t.toLowerCase()}): ${g.items.map(x=>x.i+' '+x.t+' '+x.v+(x.u||'')).join(' · ')}</small>`:''}<br><small>${esc(r.cov.txt)}</small><br><button class="mini" data-act="goChart" data-id="${p.id}" style="margin-top:6px">Ver gráficos</button>`).openPopup()});
  });
+ renderGlanceBtn(first);
 }
 function fitAll(){
  const pts=[...S.lugares.map(p=>[p.lat,p.lon]),...S.zonas.flatMap(z=>z.puntos)];
- map.invalidateSize();if(pts.length===1)map.setView(pts[0],12);else if(pts.length)map.fitBounds(pts,{paddingTopLeft:[65,40],paddingBottomRight:[65,95],maxZoom:13});
+ map.invalidateSize();if(pts.length===1)map.setView(pts[0],12);else if(pts.length)map.fitBounds(pts,{paddingTopLeft:[S.vista3h?55:65,S.vista3h?65:40],paddingBottomRight:[S.vista3h?55:65,95],maxZoom:13});
 }
-map.on('zoomend',()=>{if(view==='mapa'&&!map._popup?.isOpen())drawMapLayers(selDate?analyze(selDate):null)});
+map.on('moveend',()=>{if(view==='mapa'&&!map._popup?.isOpen())drawMapLayers(selDate?analyze(selDate):null)});
 /* ---- dibujo y edición de zonas ---- */
 let drawing=null,picking=false;
 function startDraw(zone){
  if(!zone&&S.zonas.length>=CONFIG.maxZonas){toast('Llegaste al máximo de '+CONFIG.maxZonas+' zonas');return}
  go('mapa');picking=false;
- drawing={id:zone?zone.id:null,pts:zone?zone.puntos.map(p=>p.slice()):[]};
+ drawing={id:zone?zone.id:null,pts:zone?zone.puntos.map(p=>p.slice()):[],vista:[map.getCenter(),map.getZoom()]};
  $('mapwrap').classList.add('full');$('drawbar').hidden=false;map.closePopup();
  mapMsg(zone?'Arrastrá los puntos verdes. Tocá un punto blanco para sumar un vértice. Mantené apretado un verde para borrarlo.':'Tocá el mapa para marcar cada esquina de tu zona (mínimo 3).');
  setTimeout(()=>{map.invalidateSize();if(zone)map.fitBounds(zone.puntos,{padding:[60,90]})},60);
@@ -1338,7 +1399,8 @@ function paintDraw(){
   L.marker(mid,{icon:L.divIcon({className:'',iconSize:[0,0],html:'<div class="vtx mid"></div>'})}).addTo(drawLayer).on('click',()=>{p.splice(i+1,0,mid);paintDraw()})});
  $('finishBtn').textContent=(drawing.id?'✓ Guardar':'✓ Terminar')+' ('+p.length+')';
 }
-function endDraw(){drawing=null;drawLayer.clearLayers();$('mapwrap').classList.remove('full');$('drawbar').hidden=true;mapMsg('');setTimeout(()=>map.invalidateSize(),60);renderAll()}
+function endDraw(){const v=drawing&&drawing.vista;drawing=null;drawLayer.clearLayers();$('mapwrap').classList.remove('full');$('drawbar').hidden=true;mapMsg('');
+ setTimeout(()=>{map.invalidateSize({pan:false});if(v)map.setView(v[0],v[1],{reset:true})},60);renderAll()} /* vuelve a la vista previa */
 async function finishDraw(){
  if(!drawing)return;if(drawing.pts.length<3){toast('Marcá al menos tres puntos para cerrar la zona');return}
  const d=drawing;
@@ -1907,6 +1969,7 @@ const ACT={
  theme:()=>{S.tema=document.documentElement.dataset.theme==='dark'?'light':'dark';save();applyTheme();if(view==='ajustes')renderSettings()},
  setTheme:b=>{S.tema=b.dataset.v;save();applyTheme();renderSettings()},
  addPlace:()=>addSheet(),drawZone:()=>startDraw(),locate,fit:fitAll,
+ vista3h:()=>{S.vista3h=!S.vista3h;save();map.closePopup();$('mapwrap').classList.toggle('q',S.vista3h);map.invalidateSize();renderAll()},
  seeReco:()=>{panel='reco';renderAll();$('reco').scrollIntoView({block:'start'})},
  pick:()=>{closeSheet(null);go('mapa');picking=true;mapMsg('Tocá en el mapa el lugar que querés agregar.');scrollTo(0,0)},
  drawCancel:()=>endDraw(),drawUndo:()=>{if(drawing){drawing.pts.pop();paintDraw()}},drawFinish:finishDraw,
@@ -1969,6 +2032,7 @@ setInterval(()=>{if(document.hidden||drawing)return;tick++;const at=oldestAt();i
 
 /* ============ ARRANQUE ============ */
 applyTheme();autoBackup();fillSelects();
+$('mapwrap').classList.toggle('q',S.vista3h);
 show(location.hash.slice(1)||'mapa');fitAll();refresh();iniciarLicencia();
 setTimeout(()=>{const s=$('splash');s.style.opacity=0;setTimeout(()=>s.remove(),320)},350);
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(e=>logError('service worker',e)));
