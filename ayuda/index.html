@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Instructivo · Clima para Instaladores · v2.1.0 · 30/11/2026 -->
+<!-- Instructivo · Clima para Instaladores · v2.3.0 · 30/11/2026 -->
 <html lang="es-AR">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -39,42 +39,62 @@ footer{font-size:12px;color:#4d5d76;text-align:center;padding:14px}
 <li>Cada localidad se marca como <b>Dentro</b> o <b>Fuera</b> de tu cobertura.</li></ol></section>
 
 <section><h2>3. Cómo leer el semáforo</h2><table>
-<tr><td><span class="k g">✓ Favorable</span></td><td>Todos los valores están debajo de tus límites.</td></tr>
+<tr><td><span class="k g">✓ Favorable</span></td><td>Todos los valores están dentro de tus límites.</td></tr>
 <tr><td><span class="k y">! Condicionado</span></td><td>Algún valor llegó al límite amarillo. Revisá antes de salir.</td></tr>
 <tr><td><span class="k r">✕ Evitar exteriores</span></td><td>Algún valor llegó al límite rojo, o hay tormenta, lluvia intensa o lluvia helada.</td></tr>
 <tr><td><span class="k u">? Sin datos</span></td><td>Falta información. La app no la completa ni la inventa.</td></tr></table>
-<p><b>Límites de fábrica (perfil Normal):</b></p><table>
-<tr><td><b>Medición</b></td><td><b>Amarillo desde</b></td><td><b>Rojo desde</b></td></tr>
-<tr><td>Probabilidad de lluvia</td><td>30 %</td><td>65 %</td></tr>
-<tr><td>Lluvia prevista</td><td>0,1 mm/h</td><td>1 mm/h</td></tr>
-<tr><td>Viento</td><td>28 km/h</td><td>40 km/h</td></tr>
-<tr><td>Ráfagas</td><td>35 km/h</td><td>55 km/h</td></tr></table>
-<p>El perfil <b>Altura</b> es más estricto (probabilidad 20/50 %, lluvia 0,1/0,5 mm, viento 20/30, ráfagas 28/45). Con <b>Propio</b> ajustás cada valor. Son criterios orientativos, no una norma de seguridad.</p></section>
+<p>La lluvia, el sol y la temperatura pesan igual. Debajo de cada hora, un ícono indica el motivo principal: 🌧 lluvia, ⛈ tormenta o fenómeno severo, 💨 ráfagas, 🔥 calor, ❄️ frío, ☀️ UV.</p></section>
 
-<section><h2>4. Organizar la jornada</h2><ul>
+<section><h2>4. Sol, sombra o interior</h2>
+<p>En <b>Mapa</b>, antes de decidir, elegí dónde vas a trabajar:</p><table>
+<tr><td><b>☀️ Pleno sol</b></td><td>Cuenta la <b>sensación térmica</b> (incluye el efecto del sol) y el <b>índice UV</b>. Además, lluvia y ráfagas.</td></tr>
+<tr><td><b>⛱️ Sombra</b></td><td>Cuenta el <b>índice de calor</b> (temperatura y humedad, según el método de NOAA) y, con frío, la temperatura del aire. El UV se muestra pero no cambia el semáforo.</td></tr>
+<tr><td><b>🏠 Interior</b></td><td>No cuentan sol ni temperatura. Se evalúa el <b>traslado</b> (lluvia y ráfagas) y se avisa si hay tormenta.</td></tr></table>
+<p><b>Límites de fábrica (perfil Normal):</b></p><table>
+<tr><td><b>Medición</b></td><td><b>Amarillo</b></td><td><b>Rojo</b></td></tr>
+<tr><td>Calor (sensación)</td><td>desde 32 °C</td><td>desde 39 °C</td></tr>
+<tr><td>Frío (sensación)</td><td>8 °C o menos</td><td>2 °C o menos</td></tr>
+<tr><td>Índice UV (solo pleno sol)</td><td>desde 6</td><td>desde 11</td></tr>
+<tr><td>Probabilidad de lluvia</td><td>desde 30 %</td><td>desde 65 %</td></tr>
+<tr><td>Lluvia prevista</td><td>desde 0,1 mm/h</td><td>desde 1 mm/h</td></tr>
+<tr><td>Ráfagas</td><td>desde 40 km/h</td><td>desde 55 km/h</td></tr></table>
+<p>El perfil <b>Altura</b> es más estricto con lluvia y ráfagas (probabilidad 20/50 %, lluvia 0,1/0,5 mm, ráfagas 28/45); calor, frío y UV no cambian. Con <b>Propio</b> ajustás cada valor en <b>Ajustes → Límites del semáforo</b>.</p>
+<ul>
+<li>El <b>viento</b> sostenido y la <b>humedad</b> no son criterios propios. La humedad solo interviene dentro del cálculo de la sensación.</li>
+<li>A pleno sol se toma el mayor valor entre la sensación de Open-Meteo y la de sombra, para que el sol nunca resulte más fresco.</li>
+<li>La <b>radiación solar</b> (W/m²) es informativa.</li>
+<li>Son criterios orientativos para organizar la jornada; no son una norma de seguridad laboral.</li></ul></section>
+
+<section><h2>5. Organizar la jornada</h2><ul>
 <li><b>Mapa → Recomendación</b> indica por dónde empezar, la ventana horaria y el porqué.</li>
-<li>Una <b>ventana</b> es un período seguido igual a tu duración de instalación, entre la llegada y el fin de jornada.</li>
-<li><b>Exterior</b> evalúa todo el período. <b>Interior</b> evalúa el traslado y avisa si hay tormenta.</li>
+<li>Una <b>ventana</b> es un período seguido igual a tu duración de instalación, entre la llegada y el fin de jornada. Si ninguna es favorable, se muestra la que tiene menos horas adversas.</li>
+<li>La <b>franja crítica</b> indica en qué horas el sol, el calor o el frío pasan tus límites. Si a pleno sol no hay ventana favorable y con sombra sí, la app lo avisa.</li>
 <li><b>Días</b> muestra los próximos días y compara localidades hora por hora.</li>
-<li><b>Gráficos</b> muestra temperatura, probabilidad y cantidad de lluvia, viento y ráfagas. Tocá un gráfico para ver el valor.</li>
+<li><b>Gráficos</b> muestra temperatura y sensación, índice UV, lluvia, ráfagas y radiación. Tocá un gráfico para ver el valor.</li>
 <li><b>Consultar</b> sirve para cualquier localidad, aunque esté fuera de tu zona.</li>
 <li><b>Enviar mi plan</b> y <b>Avisar a un cliente</b> arman un mensaje de WhatsApp que podés editar o copiar.</li></ul></section>
 
-<section><h2>5. Instalar en Android</h2><ol>
+<section><h2>6. Instalar en Android</h2><ol>
 <li>Abrí la dirección de la app en <b>Chrome</b>.</li>
 <li>Tocá el aviso <b>Instalar</b>, o el menú <b>⋮ → Instalar app</b>.</li>
 <li>El ícono queda en la pantalla principal.</li></ol></section>
 
-<section><h2>6. Copia de seguridad</h2><ul>
+<section><h2>7. Copia de seguridad</h2><ul>
 <li>Todo se guarda solo en tu celular.</li>
 <li><b>Ajustes → Copia de seguridad → Descargar</b> genera un archivo. Guardalo en Drive o mandátelo.</li>
 <li><b>Restaurar archivo</b> recupera la configuración en otro celular.</li>
 <li>La app conserva copias automáticas de los últimos 7 días en que la usaste.</li>
 <li>Si borrás los datos del navegador se borran también las copias internas: descargá la tuya.</li></ul></section>
 
-<section><h2>7. Sin conexión y avisos importantes</h2><ul>
+<section><h2>8. Sin conexión y avisos importantes</h2><ul>
 <li>Sin internet se muestra el último pronóstico descargado, con su fecha y hora. El mapa de fondo puede no verse.</li>
 <li>Con datos de más de 3 horas aparece un aviso; con más de 12 horas la app no recomienda.</li>
 <li>Un pronóstico puede cambiar. Consultá las <a href="https://www.smn.gob.ar/alertas">alertas oficiales del SMN</a> y evaluá la seguridad en el lugar.</li></ul></section>
-<footer>Pronóstico: Weather data by Open-Meteo.com (CC BY 4.0) · Localidades: Open-Meteo / GeoNames · Mapa © colaboradores de OpenStreetMap · RavenTechs · v2.1.0 beta</footer>
+<section><h2>9. Cuenta y prueba gratis</h2><ul>
+<li>Cuando la app pida ingresar, tocá <b>Ingresar con Google</b>. Hacelo desde <b>Chrome</b>; la app instalada conserva la sesión.</li>
+<li>La prueba gratis dura <b>14 días</b>. Un cartel muestra los días que quedan.</li>
+<li>Para continuar, tocá <b>Activar mi cuenta</b> y enviá el mensaje por WhatsApp.</li>
+<li>Al vencer la prueba <b>no se borra nada</b>: tus datos siguen en el equipo y podés descargar tu copia.</li></ul></section>
+
+<footer>Pronóstico: Weather data by Open-Meteo.com (CC BY 4.0) · Localidades: Open-Meteo / GeoNames · Mapa © colaboradores de OpenStreetMap · RavenTechs · v2.3.0 beta</footer>
 </main></body></html>

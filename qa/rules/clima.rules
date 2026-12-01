@@ -1,0 +1,58 @@
+// Clima para Instaladores: reglas de Firestore (v2.2.0, 30/11/2026)
+// Pegar COMPLETO en Firebase > Firestore Database > Reglas > Publicar.
+// SOLO para el proyecto de Firebase propio de esta app: estas reglas reemplazan a las que haya.
+// Todo cerrado por defecto. Cada persona ve solo su cuenta. Nadie, salvo el administrador,
+// puede cambiar la fecha de la prueba (demoHasta) ni borrar su cuenta para reiniciarla.
+// Administrador: quien tenga un documento en la colección admins con su ID de cuenta.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isAdmin() {
+      return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+    function datosValidos(d) {
+      return d.get('email', '') == request.auth.token.get('email', '')
+        && d.get('nombre', '') is string && d.get('nombre', '').size() <= 100;
+    }
+    // Una prueba nueva nunca puede superar los 15 días desde ahora.
+    function pruebaValida(d) {
+      return d.demoHasta is timestamp && d.demoHasta <= request.time + duration.value(15, 'd');
+    }
+
+    // Se crean a mano desde la consola; cada uno solo puede leer el suyo.
+    match /admins/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+    }
+
+    match /usuarios/{uid} {
+      allow get: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow list: if isAdmin();
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['email', 'nombre', 'creado', 'ult', 'demoHasta'])
+        && datosValidos(request.resource.data)
+        && pruebaValida(request.resource.data);
+      allow update: if isAdmin() || (signedIn() && request.auth.uid == uid
+        && datosValidos(request.resource.data)
+        && (
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['email', 'nombre', 'ult'])
+          // Cuenta sin fecha de prueba: arranca sus 14 días una sola vez.
+          || (!('demoHasta' in resource.data)
+              && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['email', 'nombre', 'ult', 'demoHasta'])
+              && pruebaValida(request.resource.data))
+        ));
+      allow delete: if false;
+    }
+
+    // Registro de errores: cada usuario crea los suyos, solo el administrador los lee.
+    match /errores/{id} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['app', 'v', 'msg', 'uid', 'ua', 'ts'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.msg is string && request.resource.data.msg.size() <= 300
+        && request.resource.data.ua is string && request.resource.data.ua.size() <= 160;
+      allow read: if isAdmin();
+    }
+  }
+}

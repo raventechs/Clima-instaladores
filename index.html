@@ -2,7 +2,21 @@
 <!--
 =====================================================================
  CLIMA PARA INSTALADORES · RavenTechs
- Versión: 2.1.0 (beta) · Fecha: 30/11/2026
+ Versión: 2.3.0 (beta) · Fecha: 30/11/2026
+
+ CAMBIOS 2.3.0
+  - Sol y temperatura pesan igual que la lluvia en el semáforo
+  - Tipo de trabajo: Pleno sol / Sombra / Interior
+  - Pleno sol: sensación térmica e índice UV. Sombra: índice de calor (NOAA)
+  - Del viento solo cuentan las ráfagas; la humedad no es un criterio propio
+  - Aviso de franja crítica, alternativa "con sombra", gráficos de UV y radiación
+  - No modifica localidades ni zonas guardadas
+
+ CAMBIOS 2.2.0
+  - Ingreso con Google, prueba gratis de 14 días, cartel de días y bloqueo con WhatsApp
+  - Menú admin oculto (5 toques al logo o al nombre): +7, +30, activar cliente
+  - Registro de errores en la colección "errores"; reglas en qa/rules/clima.rules
+  - Todo esto queda APAGADO hasta cargar licencia.firebase en el bloque appConfig
 
  CAMBIOS 2.1.0
   - Publicación en GitHub Pages: rutas relativas (funciona en subcarpeta o subdominio)
@@ -22,7 +36,7 @@
 
  PENDIENTE
   - Licencia comercial de Open-Meteo antes de vender (ver LEEME)
-  - Prueba de 14 días, activación y menú admin (requiere Firebase)
+  - Cargar licencia.firebase y licencia.waVentas en appConfig y publicar las reglas
   - Proveedor de mapas con acuerdo comercial si crece el uso
 =====================================================================
 -->
@@ -788,14 +802,14 @@ h2{font-size:16px;margin:0 0 10px}h3{font-size:14px;margin:14px 0 7px}
 .g .light{background:var(--g)}.y .light{background:var(--y)}.r .light{background:var(--r)}.u .light{background:var(--u)}[data-theme=light] .light{color:#fff}
 .hero strong{font-size:19px;display:block;line-height:1.2}.hero .win{font-size:15px;font-weight:650}
 .hero ul{margin:8px 0 0;padding-left:18px;font-size:13px}.hero li{margin:3px 0}
-.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:11px}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:11px}
 .metric{background:var(--panel);border-radius:11px;padding:7px 3px;text-align:center}.metric b{display:block;font-size:16px}.metric span{font-size:10.5px;color:var(--muted);display:block;line-height:1.2}
 .loc{border:1px solid var(--line);border-radius:14px;padding:11px;margin-top:8px;background:var(--panel2)}
 .lhead{display:flex;gap:8px;align-items:center}.lname{flex:1;min-width:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rank{width:24px;height:24px;border-radius:8px;background:var(--panel);border:1px solid var(--line);display:grid;place-items:center;font-size:12px;font-weight:800;flex:none}
 .ltxt{font-size:12.5px;color:var(--muted);margin-top:5px}
 .strip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;margin-top:8px}
-.cell{border-radius:5px;text-align:center;font-size:10px;line-height:1.15;padding:3px 0;border:1px solid transparent}.cell b{display:block;font-size:11px}.cell.past{opacity:.38}
+.cell{border-radius:5px;text-align:center;font-size:10px;line-height:1.15;padding:3px 0;border:1px solid transparent}.cell b{display:block;font-size:11px}.cell.past{opacity:.38}.cell i{display:block;font-style:normal;font-size:9px;line-height:1.2;min-height:11px}
 .cell.win{border-color:currentColor;border-width:2px;padding:2px 0}
 details summary{cursor:pointer;font-size:12.5px;color:var(--muted);padding:8px 0 0}
 .jor{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:0 12px;margin-bottom:10px}.jor summary{padding:12px 0;font-size:14px;color:var(--txt);font-weight:650}.jor[open]{padding-bottom:12px}
@@ -836,9 +850,22 @@ footer{font-size:11.5px;color:var(--muted);text-align:center;padding:6px 8px 4px
  .setgrid{columns:2;column-gap:12px}.setgrid .card{break-inside:avoid}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+#gate,#admin{position:fixed;inset:0;overflow:auto;background:var(--bg);padding:calc(18px + env(safe-area-inset-top)) 16px 28px}
+#gate{z-index:1800;display:flex}#admin{z-index:1600}
+.gatebox{margin:auto;width:100%;max-width:400px;text-align:center;display:grid;gap:12px}
+.gatebox svg{width:84px;height:84px;margin:auto}.gatebox h2{margin:0;font-size:21px}.gatebox p{margin:0;color:var(--muted)}
+.gatebox a.btn{background:#12723f;color:#fff;border-color:transparent}
+.gatebox .err{color:var(--r);background:var(--r-bg);border-radius:10px;padding:9px;font-size:13px}
+.admbox{max-width:560px;margin:auto}.admbox .card b{overflow-wrap:anywhere}.admrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+#licBanner{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--y-bg);color:var(--y);border:1px solid var(--y);border-radius:12px;padding:8px 12px;margin-bottom:10px;font-weight:700}
+#licBanner.urg{background:var(--r-bg);color:var(--r);border-color:var(--r);animation:titila 1.2s ease-in-out infinite alternate}@keyframes titila{to{opacity:.6}}
+#toast{z-index:1950!important}
+@media (prefers-reduced-motion:reduce){#licBanner.urg{animation:none}}
 </style>
 </head>
 <body>
+<div id="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle" hidden></div>
+<div id="admin" role="dialog" aria-modal="true" aria-label="Panel del administrador" hidden></div>
 <div id="splash" aria-hidden="true"><svg viewBox="0 0 64 64"><use href="#logo"/></svg></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="logo" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#12315c"/><circle cx="41" cy="23" r="12" fill="#ffc83d"/><path d="M17 47a10 10 0 0 1 1-20 14 14 0 0 1 26 4 8 8 0 0 1-1 16z" fill="#eef4ff"/><circle cx="45" cy="45" r="12" fill="#22c07f"/><path d="M39 45l4 4 8-9" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></symbol></svg>
 
@@ -850,6 +877,7 @@ footer{font-size:11.5px;color:var(--muted);text-align:center;padding:6px 8px 4px
 </div></header>
 
 <main>
+<div id="licBanner" hidden></div>
 <div id="banners" aria-live="polite"></div>
 
 <section class="view on" id="v-mapa">
@@ -880,7 +908,7 @@ footer{font-size:11.5px;color:var(--muted);text-align:center;padding:6px 8px 4px
    <label class="f">Instalación<select data-set="duracion"></select></label>
    <label class="f">Fin de jornada<select data-set="fin"></select></label>
   </div></details>
-  <div class="seg" role="group" aria-label="Tipo de tarea"><button data-act="task" data-v="ext">🪜 Exterior</button><button data-act="task" data-v="int">🏠 Interior</button></div>
+  <div class="seg" role="group" aria-label="Dónde vas a trabajar"><button data-act="task" data-v="sol">☀️ Pleno sol</button><button data-act="task" data-v="sombra">⛱️ Sombra</button><button data-act="task" data-v="int">🏠 Interior</button></div>
   <div class="chips" id="zoneChips"></div>
   <div class="seg"><button data-act="panel" data-v="reco">🧭 Recomendación</button><button data-act="panel" data-v="cover">📍 Mi cobertura</button></div>
   <div id="reco"></div>
@@ -941,7 +969,7 @@ footer{font-size:11.5px;color:var(--muted);text-align:center;padding:6px 8px 4px
 <script type="application/json" id="appConfig">
 {
  "config": {
-  "version": "2.1.0",
+  "version": "2.3.0",
   "apiClima": "https://api.open-meteo.com/v1/forecast",
   "apiGeo": "https://geocoding-api.open-meteo.com/v1/search",
   "mapaUrl": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
@@ -951,27 +979,15 @@ footer{font-size:11.5px;color:var(--muted);text-align:center;padding:6px 8px 4px
   "maxLugares": 30,
   "maxZonas": 12
  },
+ "licencia": {
+  "diasPrueba": 14,
+  "waVentas": "",
+  "firebaseVersion": "10.12.2",
+  "firebase": null
+ },
  "perfiles": {
-  "normal": {
-   "probY": 30,
-   "probR": 65,
-   "mmY": 0.1,
-   "mmR": 1,
-   "windY": 28,
-   "windR": 40,
-   "gustY": 35,
-   "gustR": 55
-  },
-  "altura": {
-   "probY": 20,
-   "probR": 50,
-   "mmY": 0.1,
-   "mmR": 0.5,
-   "windY": 20,
-   "windR": 30,
-   "gustY": 28,
-   "gustR": 45
-  }
+  "normal": {"probY":30,"probR":65,"mmY":0.1,"mmR":1,"gustY":40,"gustR":55,"heatY":32,"heatR":39,"coldY":8,"coldR":2,"uvY":6,"uvR":11},
+ "altura": {"probY":20,"probR":50,"mmY":0.1,"mmR":0.5,"gustY":28,"gustR":45,"heatY":32,"heatR":39,"coldY":8,"coldR":2,"uvY":6,"uvR":11}
  }
 }
 </script>
@@ -987,6 +1003,10 @@ const COLORS=['#30d6a0','#3e8cff','#f5a524','#c77dff','#ff6f91','#35c4e8'];
 const ST={g:{t:'Favorable',i:'✓',n:0},y:{t:'Condicionado',i:'!',n:1},u:{t:'Sin datos',i:'?',n:2},r:{t:'Evitar exteriores',i:'✕',n:3}};
 const WX={0:'Despejado',1:'Mayormente despejado',2:'Parcialmente nublado',3:'Nublado',45:'Niebla',48:'Niebla con escarcha',51:'Llovizna leve',53:'Llovizna',55:'Llovizna intensa',56:'Llovizna helada',57:'Llovizna helada intensa',61:'Lluvia leve',63:'Lluvia',65:'Lluvia intensa',66:'Lluvia helada',67:'Lluvia helada intensa',71:'Nevada leve',73:'Nevada',75:'Nevada intensa',77:'Granos de nieve',80:'Chaparrones leves',81:'Chaparrones',82:'Chaparrones fuertes',85:'Chaparrones de nieve',86:'Chaparrones de nieve fuertes',95:'Tormenta',96:'Tormenta con granizo',99:'Tormenta con granizo fuerte'};
 const SEVERE=[56,57,65,66,67,75,82,86];
+const esExt=()=>S.tarea!=='int';
+/* modo con el que se evalúa el trabajo exterior (en "Interior" se muestra el más exigente) */
+const extMode=()=>S.tarea==='sombra'?'sombra':'sol';
+const MODO={sol:'a pleno sol',sombra:'con sombra'};
 
 /* ============ UTILIDADES ============ */
 const $=id=>document.getElementById(id);
@@ -1005,13 +1025,13 @@ const store={
  set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}},
  json(k,d){try{const r=localStorage.getItem(k);return r?JSON.parse(r):d}catch(e){return d}}
 };
-function logError(where,err){try{const l=store.json(KEY_ERR,[]);l.unshift({f:new Date().toISOString(),d:where,m:String(err&&err.message||err).slice(0,300),v:CONFIG.version});store.set(KEY_ERR,JSON.stringify(l.slice(0,30)))}catch(e){}}
+function logError(where,err){try{const l=store.json(KEY_ERR,[]);l.unshift({f:new Date().toISOString(),d:where,m:String(err&&err.message||err).slice(0,300),v:CONFIG.version});store.set(KEY_ERR,JSON.stringify(l.slice(0,30)))}catch(e){}try{enviarError(where,err)}catch(e){}}
 addEventListener('error',e=>logError('pantalla',e.message+' @'+e.lineno));
 addEventListener('unhandledrejection',e=>logError('promesa',e.reason));
 function toast(msg,ms=2800){const t=$('toast');t.textContent=msg;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,ms)}
 
 /* ============ ESTADO Y GUARDADO ============ */
-const defaults=()=>({v:2,negocio:'',instalador:'',llegada:'08:30',duracion:3,fin:'18:00',tarea:'ext',perfil:'normal',limites:{...PRESETS.normal},tema:'auto',zonas:[],lugares:[],filtro:'all',recientes:[]});
+const defaults=()=>({v:2,negocio:'',instalador:'',llegada:'08:30',duracion:3,fin:'18:00',tarea:'sol',perfil:'normal',limites:{...PRESETS.normal},tema:'auto',zonas:[],lugares:[],filtro:'all',recientes:[]});
 const okCoord=(la,lo)=>isNum(la)&&isNum(lo)&&Math.abs(la)<=90&&Math.abs(lo)<=180;
 const str=(s,n=80)=>typeof s==='string'?s.slice(0,n):'';
 const okId=i=>typeof i==='string'&&/^[a-z0-9_-]{1,40}$/i.test(i);
@@ -1023,9 +1043,11 @@ function sanitize(src){
  if(/^([01]\d|2[0-3]):[0-5]\d$/.test(src.llegada))s.llegada=src.llegada;
  if(/^([01]\d|2[0-4]):[0-5]\d$/.test(src.fin))s.fin=src.fin;
  if([2,3,4,5].includes(Number(src.duracion)))s.duracion=Number(src.duracion);
- if(['ext','int'].includes(src.tarea))s.tarea=src.tarea;
+ if(['sol','sombra','int'].includes(src.tarea))s.tarea=src.tarea;   // el antiguo 'ext' queda en 'sol'
  if(['normal','altura','propio'].includes(src.perfil))s.perfil=src.perfil;
- if(src.limites)for(const k in s.limites)if(isNum(src.limites[k])&&src.limites[k]>=0&&src.limites[k]<=200)s.limites[k]=src.limites[k];
+ /* perfiles de fábrica: siempre los valores vigentes. "Propio": se respetan los del usuario */
+ if(PRESETS[s.perfil])s.limites={...PRESETS[s.perfil]};
+ else if(src.limites)for(const k in s.limites)if(isNum(src.limites[k])&&src.limites[k]>=-30&&src.limites[k]<=200)s.limites[k]=src.limites[k];
  if(['auto','dark','light'].includes(src.tema))s.tema=src.tema;
  s.lugares=(Array.isArray(src.lugares)?src.lugares:[]).map(cleanPlace).filter(Boolean).slice(0,CONFIG.maxLugares);
  s.zonas=(Array.isArray(src.zonas)?src.zonas:[]).map((z,i)=>{if(!z||!Array.isArray(z.puntos))return null;
@@ -1082,7 +1104,7 @@ const covTag=c=>c.k==='ref'?'':`<span class="tag ${c.k}">${c.k==='in'?'● Dentr
 let WXC=store.json(KEY_WX,{});if(!WXC||typeof WXC!=='object')WXC={};
 const wkey=p=>p.lat.toFixed(4)+','+p.lon.toFixed(4);
 const entry=p=>WXC[wkey(p)]||null;
-const HOURLY='temperature_2m,precipitation_probability,precipitation,weather_code,wind_speed_10m,wind_gusts_10m';
+const HOURLY='temperature_2m,apparent_temperature,relative_humidity_2m,uv_index,shortwave_radiation,precipitation_probability,precipitation,weather_code,wind_speed_10m,wind_gusts_10m';
 async function getJSON(url){
  if(navigator.onLine===false)throw Error('Sin conexión a internet.');
  const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);
@@ -1110,7 +1132,8 @@ function pruneCache(){
 let loading=0,lastError='',reqSeq=0;
 async function refresh(force=false){
  const list=S.lugares.slice();if(!list.length){lastError='';renderAll();return}
- const stale=force?list:list.filter(p=>!entry(p)||Date.now()-entry(p).at>15*60000);
+ /* un pronóstico guardado por una versión anterior (sin UV) también se vuelve a descargar */
+ const stale=force?list:list.filter(p=>{const e=entry(p);return !e||Date.now()-e.at>15*60000||!e.data.hourly.uv_index});
  if(!stale.length){renderAll();return}
  const seq=++reqSeq;loading++;renderStatus();
  try{await fetchWeather(force?list:stale);if(seq===reqSeq)lastError=''}
@@ -1132,60 +1155,95 @@ const IDX=new WeakMap();
 function hourIndex(d){let m=IDX.get(d);if(!m){m=new Map(d.hourly.time.map((t,i)=>[t,i]));IDX.set(d,m)}return m}
 function nowAt(d){const x=new Date(Date.now()+((d&&isNum(d.utc_offset_seconds))?d.utc_offset_seconds:-10800)*1000);return {date:x.toISOString().slice(0,10),min:x.getUTCHours()*60+x.getUTCMinutes()}}
 const codeLevel=c=>(c>=95||SEVERE.includes(c))?'r':c>=51?'y':'g';
-const METRICS=[['prob','Probabilidad de lluvia','%','probY','probR',0],['mm','Lluvia prevista',' mm/h','mmY','mmR',1],['gust','Ráfagas',' km/h','gustY','gustR',0],['wind','Viento',' km/h','windY','windR',0]];
-function evaluate(v){
+/* [clave, nombre, unidad, límite amarillo, límite rojo, decimales, true = avisa por valor BAJO] */
+const METRICS=[['prob','Probabilidad de lluvia','%','probY','probR',0],['mm','Lluvia prevista',' mm/h','mmY','mmR',1],['gust','Ráfagas',' km/h','gustY','gustR',0],
+ ['heat','Calor: sensación','°C','heatY','heatR',0],['cold','Frío: sensación','°C','coldY','coldR',0,true],['uv','Índice UV','','uvY','uvR',0]];
+const APLICA={sol:['prob','mm','gust','heat','cold','uv'],sombra:['prob','mm','gust','heat','cold'],int:['prob','mm','gust']};
+const ICO={prob:'🌧',mm:'🌧',gust:'💨',heat:'🔥',cold:'❄️',uv:'☀️'};
+const icoR=r=>r.k==='code'?(r.lvl==='r'?'⛈':'🌧'):ICO[r.k];
+function evaluate(v,mode=extMode()){
  const L=S.limites,reasons=[];let missing=false,red=false,yel=false;
- METRICS.forEach(([k,label,unit,y,r,dec])=>{const x=v[k];if(!isNum(x)){missing=true;return}
-  if(x>=L[r]){red=true;reasons.push({k,lvl:'r',x,label,unit,lim:L[r],dec})}else if(x>=L[y]){yel=true;reasons.push({k,lvl:'y',x,label,unit,lim:L[y],dec})}});
+ METRICS.forEach(([k,label,unit,y,r,dec,low])=>{if(!APLICA[mode].includes(k))return;const x=v[k];if(!isNum(x)){missing=true;return}
+  const pasa=n=>low?x<=n:x>=n;
+  if(pasa(L[r])){red=true;reasons.push({k,lvl:'r',x,label,unit,lim:L[r],dec,low})}else if(pasa(L[y])){yel=true;reasons.push({k,lvl:'y',x,label,unit,lim:L[y],dec,low})}});
  if(!isNum(v.code))missing=true;else{const c=codeLevel(v.code);if(c!=='g'){if(c==='r')red=true;else yel=true;reasons.push({k:'code',lvl:c,x:v.code,label:WX[v.code]||'Fenómeno código '+v.code})}}
  return {st:red?'r':missing?'u':yel?'y':'g',reasons,missing};
 }
-/* La API informa lluvia, probabilidad y ráfagas de la hora ANTERIOR a cada marca:
-   la franja h..h+1 usa la marca h+1. Viento y estado del cielo: ambas marcas. */
-function slot(d,date,h){
+/* Índice de calor de NOAA/NWS (Rothfusz): válido a la sombra y con poco viento. Con tiempo templado devuelve la temperatura. */
+function heatIndex(tC,rh){
+ if(!isNum(tC))return null;const T=tC*9/5+32;if(T<77)return tC;if(!isNum(rh))return null;
+ if((0.5*(T+61+(T-68)*1.2+rh*0.094)+T)/2<80)return tC;
+ let h=-42.379+2.04901523*T+10.14333127*rh-0.22475541*T*rh-0.00683783*T*T-0.05481717*rh*rh+0.00122874*T*T*rh+0.00085282*T*rh*rh-0.00000199*T*T*rh*rh;
+ if(rh<13&&T<=112)h-=((13-rh)/4)*Math.sqrt((17-Math.abs(T-95))/17);
+ if(rh>85&&T<=87)h+=((rh-85)/10)*((87-T)/5);
+ return (h-32)*5/9;
+}
+/* Sensación para calor y para frío. A pleno sol nunca resulta más fresco que a la sombra. */
+function feel(temp,rh,app,mode){
+ const shade=heatIndex(temp,rh);
+ if(mode==='sombra')return {heat:shade,cold:isNum(temp)?temp:null};
+ return {heat:isNum(app)&&isNum(shade)?Math.max(app,shade):null,cold:isNum(app)?app:null};
+}
+const sensOf=(f,temp,mode)=>mode==='sombra'?f.heat:isNum(f.heat)&&isNum(temp)&&f.heat>temp?f.heat:f.cold;
+const both=(a,b,f)=>isNum(a)&&isNum(b)?f(a,b):null;
+const round=v=>isNum(v)?Math.round(v):null;
+/* La API informa lluvia, probabilidad, ráfagas y radiación de la hora ANTERIOR a cada marca:
+   la franja h..h+1 usa la marca h+1. Temperatura, sensación, UV, viento y cielo: lo peor de ambas marcas. */
+function slot(d,date,h,mode=extMode()){
  const i=hourIndex(d).get(date+'T'+pad(h)+':00');
- if(i===undefined)return {h,st:'u',reasons:[],prob:null,mm:null,gust:null,wind:null,code:null,temp:null};
+ if(i===undefined)return {h,st:'u',reasons:[],prob:null,mm:null,gust:null,wind:null,code:null,temp:null,heat:null,cold:null,sens:null,uv:null,rad:null};
  const H=d.hourly,j=i+1,at=(k,n)=>H[k]&&n<H.time.length?H[k][n]:null;
  const c1=at('weather_code',i),c2=at('weather_code',j),rank=c=>!isNum(c)?-1:({g:0,y:1,r:2}[codeLevel(c)])*1000+c;
- const v={prob:at('precipitation_probability',j),mm:at('precipitation',j),gust:at('wind_gusts_10m',j),wind:maxOf([at('wind_speed_10m',i),at('wind_speed_10m',j)]),code:rank(c2)>rank(c1)?c2:c1};
- return Object.assign({h,temp:at('temperature_2m',i)},v,evaluate(v));
+ const m=mode==='int'?'sol':mode,f=n=>feel(at('temperature_2m',n),at('relative_humidity_2m',n),at('apparent_temperature',n),m),a=f(i),b=f(j);
+ const v={prob:at('precipitation_probability',j),mm:at('precipitation',j),gust:at('wind_gusts_10m',j),wind:maxOf([at('wind_speed_10m',i),at('wind_speed_10m',j)]),code:rank(c2)>rank(c1)?c2:c1,
+  heat:round(both(a.heat,b.heat,Math.max)),cold:round(both(a.cold,b.cold,Math.min)),uv:round(both(at('uv_index',i),at('uv_index',j),Math.max))};
+ return Object.assign({h,temp:at('temperature_2m',i),sens:sensOf(v,at('temperature_2m',i),m),rad:at('shortwave_radiation',j)},v,evaluate(v,mode));
 }
 const worst=list=>list.reduce((a,b)=>ST[b].n>ST[a].n?b:a,'g');
 function summarize(slots){
- const by={};slots.forEach(s=>s.reasons.forEach(r=>{const o=by[r.k];if(!o||(r.lvl==='r'&&o.lvl!=='r')||(r.lvl===o.lvl&&r.x>o.x))by[r.k]={...r,h:s.h}}));
+ const by={};slots.forEach(s=>s.reasons.forEach(r=>{const o=by[r.k],peor=o&&(r.low?r.x<o.x:r.x>o.x);if(!o||(r.lvl==='r'&&o.lvl!=='r')||(r.lvl===o.lvl&&peor))by[r.k]={...r,h:s.h}}));
+ const col=k=>slots.map(s=>s[k]);
  return {st:worst(slots.map(s=>s.st)),reasons:Object.values(by).sort((a,b)=>(a.lvl==='r'?0:1)-(b.lvl==='r'?0:1)),
-  prob:maxOf(slots.map(s=>s.prob)),gust:maxOf(slots.map(s=>s.gust)),wind:maxOf(slots.map(s=>s.wind)),
-  mm:slots.every(s=>isNum(s.mm))?slots.reduce((a,s)=>a+s.mm,0):null,temp:maxOf(slots.map(s=>s.temp)),missing:slots.some(s=>s.st==='u'||s.missing)};
+  prob:maxOf(col('prob')),gust:maxOf(col('gust')),wind:maxOf(col('wind')),heat:maxOf(col('heat')),cold:minOf(col('cold')),uv:maxOf(col('uv')),
+  sensMin:minOf(col('sens')),sensMax:maxOf(col('sens')),tmin:minOf(col('temp')),temp:maxOf(col('temp')),
+  mm:slots.every(s=>isNum(s.mm))?slots.reduce((a,s)=>a+s.mm,0):null,
+  /* peso de lo adverso: cada aviso amarillo suma 1 y cada rojo 10, por hora */
+  pen:slots.reduce((a,s)=>a+s.reasons.reduce((b,r)=>b+(r.lvl==='r'?10:1),0),0),
+  missing:slots.some(s=>s.st==='u'||s.missing)};
 }
-const reasonText=r=>r.k==='code'?`${r.label} (${pad(r.h)} h)`:`${r.label} ${fnum(r.x,r.dec)}${r.unit} a las ${pad(r.h)} h — límite ${r.lvl==='r'?'rojo':'amarillo'} ${String(r.lim).replace('.',',')}${r.unit}`;
+const dec1=v=>String(v).replace('.',',');
+const reasonText=r=>r.k==='code'?`${r.label} (${pad(r.h)} h)`:`${r.label} ${fnum(r.x,r.dec)}${r.unit} a las ${pad(r.h)} h — límite ${r.lvl==='r'?'rojo':'amarillo'} ${dec1(r.lim)}${r.unit}${r.low?' o menos':''}`;
+const rango=(a,b)=>!isNum(a)||!isNum(b)?'—':Math.round(a)===Math.round(b)?fnum(a)+'°':fnum(a)+' a '+fnum(b)+'°';
 function jornada(){const a=mins(S.llegada);let e=mins(S.fin);const d=S.duracion*60;if(e<a+d)e=Math.min(1440,a+d);return {a,e,d}}
-function analyzePlace(p,date){
+function analyzePlace(p,date,mode=extMode()){
  const en=entry(p),{a,e,d}=jornada();
  const out={p,cov:coverage(p),data:en&&en.data,at:en&&en.at,st:'u',slots:[],green:null,cond:null,win:null,sum:null,blocks:[],over:false};
  if(!en)return out;
  const data=en.data;if(!data.hourly.time.some(t=>t.startsWith(date)))return out;
  const now=nowAt(data),from=date===now.date?Math.max(a,Math.ceil(now.min/30)*30):date<now.date?1441:a;
- for(let h=Math.floor(a/60);h<Math.ceil(e/60);h++){const s=slot(data,date,h);s.past=(h+1)*60<=from&&date<=now.date;out.slots.push(s)}
+ for(let h=Math.floor(a/60);h<Math.ceil(e/60);h++){const s=slot(data,date,h,mode);s.past=(h+1)*60<=from&&date<=now.date;out.slots.push(s)}
  const wins=[];for(let s=from;s+d<=e;s+=30){const sl=out.slots.filter(x=>(x.h+1)*60>s&&x.h*60<s+d);wins.push({s,end:s+d,sum:summarize(sl)})}
  out.over=!wins.length;out.from=from;
- out.green=wins.find(w=>w.sum.st==='g')||null;out.cond=wins.find(w=>w.sum.st==='y')||null;
- out.win=out.green||out.cond||wins.find(w=>w.sum.st==='u')||wins[0]||null;
+ /* verde: la primera. Condicionada o roja: la de menos horas adversas y, a igualdad, la más temprana */
+ const mejor=st=>wins.filter(w=>w.sum.st===st).sort((x,y)=>x.sum.pen-y.sum.pen||x.s-y.s)[0]||null;
+ out.green=wins.find(w=>w.sum.st==='g')||null;out.cond=mejor('y');
+ out.win=out.green||out.cond||wins.find(w=>w.sum.st==='u')||mejor('r');
  if(out.win){out.sum=out.win.sum;out.st=out.win.sum.st}
  let cur=null;out.slots.forEach(s=>{const x=Math.max(s.h*60,from),y=Math.min((s.h+1)*60,e);if(s.st==='g'&&y>x){if(cur&&cur[1]===x)cur[1]=y;else{cur=[x,y];out.blocks.push(cur)}}});
  /* interiores: el clima afecta sobre todo el traslado (hora previa y llegada) */
  const t0=Math.min(23,Math.max(Math.floor(a/60)-1,date===now.date?Math.floor(now.min/60):0));
- const trip=[t0,Math.min(23,t0+1)].map(h=>slot(data,date,h));
+ const trip=[t0,Math.min(23,t0+1)].map(h=>slot(data,date,h,'int'));
  out.trip=summarize(trip);out.storm=out.slots.filter(s=>!s.past&&s.code>=95);
  out.intSt=out.trip.st==='u'?'u':(out.trip.st==='r'||out.storm.length)?'y':'g';
  return out;
 }
 function ranking(list){
- const ext=S.tarea==='ext';
+ const ext=esExt();
  return list.slice().sort((A,B)=>{
-  if(ext){const d=ST[A.st].n-ST[B.st].n;if(d)return d;const a=A.win?A.win.s:9999,b=B.win?B.win.s:9999;if(a!==b)return a-b}
+  if(ext){const d=ST[A.st].n-ST[B.st].n;if(d)return d;const p=(A.win?A.win.sum.pen:9999)-(B.win?B.win.sum.pen:9999);if(p)return p;const a=A.win?A.win.s:9999,b=B.win?B.win.s:9999;if(a!==b)return a-b}
   else{const d=ST[A.intSt||'u'].n-ST[B.intSt||'u'].n;if(d)return d}
   const x=ext?A.sum:A.trip,y=ext?B.sum:B.trip;if(!x||!y)return x?-1:y?1:0;
-  return (x.prob??999)-(y.prob??999)||(x.mm??999)-(y.mm??999)||(x.gust??999)-(y.gust??999)});
+  return (x.prob??999)-(y.prob??999)||(x.mm??999)-(y.mm??999)||(x.gust??999)-(y.gust??999)||(ext?(x.uv??99)-(y.uv??99)||(x.heat??99)-(y.heat??99):0)});
 }
 function filtered(){const z=S.zonas.find(z=>z.id===S.filtro);return z?S.lugares.filter(p=>inPoly(p.lat,p.lon,z.puntos)):S.lugares}
 /* analiza una fecha: prioriza las localidades dentro de la cobertura */
@@ -1336,7 +1394,7 @@ function renderStatus(){
  $('bizName').textContent=S.negocio||'Clima para Instaladores';document.title=S.negocio?S.negocio+' · Clima':'Clima para Instaladores';
  $('refreshIco').className=loading?'spin':'';$('refreshBtn').disabled=!!loading;
  const at=oldestAt();
- $('updated').textContent=loading?'Actualizando pronóstico…':at?`Actualizado ${stamp(at)} (${ago(at)}) · Open-Meteo`:'Sin datos todavía';
+ $('updated').textContent=loading?'Actualizando pronóstico…':at?`Act. ${stamp(at)} (${ago(at)}) · Open-Meteo`:'Sin datos todavía';
  const b=[];
  if(navigator.onLine===false)b.push(['y',at?'Sin conexión. Mostrando el último pronóstico descargado ('+stamp(at)+').':'Sin conexión. Conectate para descargar el pronóstico.']);
  else if(lastError)b.push(['r',lastError+(at?' Se muestran datos del '+stamp(at)+'.':''),'refresh','Reintentar']);
@@ -1354,7 +1412,7 @@ function renderChips(ds){
  $('zoneChips').innerHTML=z.length?[{id:'all',nombre:'Todas las localidades'},...z].map(x=>`<button class="chip ${S.filtro===x.id?'on':''}" data-act="filter" data-v="${x.id}">${x.color?`<span class="swatch" style="background:${x.color}"></span>`:''}${esc(x.nombre)}</button>`).join(''):'';
 }
 function strip(r){
- const w=r.win;return `<div class="strip" role="img" aria-label="Semáforo por hora de ${esc(r.p.nombre)}: ${esc(r.slots.map(s=>s.h+' h '+ST[s.st].t).join(', '))}">${r.slots.map(s=>`<div class="cell ${s.st}${s.past?' past':''}${S.tarea==='ext'&&w&&(r.st==='g'||r.st==='y')&&(s.h+1)*60>w.s&&s.h*60<w.end?' win':''}">${s.h}<b>${ST[s.st].i}</b></div>`).join('')}</div>`;
+ const w=r.win;return `<div class="strip" role="img" aria-label="Semáforo por hora de ${esc(r.p.nombre)}: ${esc(r.slots.map(s=>s.h+' h '+ST[s.st].t).join(', '))}">${r.slots.map(s=>`<div class="cell ${s.st}${s.past?' past':''}${esExt()&&w&&(r.st==='g'||r.st==='y')&&(s.h+1)*60>w.s&&s.h*60<w.end?' win':''}">${s.h}<b>${ST[s.st].i}</b><i aria-hidden="true">${s.reasons.length?icoR([...s.reasons].sort((a,b)=>(a.lvl==='r'?0:1)-(b.lvl==='r'?0:1))[0]):''}</i></div>`).join('')}</div>`;
 }
 function windowText(r){
  if(!r.data)return loading?'Descargando pronóstico…':'Sin datos para esta localidad. Tocá actualizar.';
@@ -1372,10 +1430,10 @@ function locCard(r,i){
  const why=r.sum&&r.sum.reasons.length?'<ul>'+r.sum.reasons.map(x=>`<li>${esc(reasonText(x))}</li>`).join('')+'</ul>':r.st==='g'?'<ul><li>Ningún valor supera tus límites en la ventana.</li></ul>':'';
  return `<div class="loc"><div class="lhead">${i?`<span class="rank">${i}</span>`:''}<span class="lname">${esc(r.p.nombre)}</span>${covTag(r.cov)}${dot(st)}</div>
  <div class="ltxt">${esc(windowText(r))}</div>${r.slots.length?strip(r):''}
- ${r.data?`<details><summary>Detalle y motivos</summary><div class="ltxt">${S.tarea==='ext'?why:''}Bloques favorables para exterior: ${blocks||'ninguno'}<br>${esc(r.cov.txt)}</div><div class="row" style="margin-top:8px"><button class="mini sec" data-act="goChart" data-id="${r.p.id}">📊 Gráficos</button><button class="mini sec" data-act="goMap" data-id="${r.p.id}">🗺️ Ver en mapa</button></div></details>`:''}</div>`;
+ ${r.data?`<details><summary>Detalle y motivos</summary><div class="ltxt">${esExt()?why:''}Bloques favorables ${MODO[extMode()]}: ${blocks||'ninguno'}<br>${esc(r.cov.txt)}</div><div class="row" style="margin-top:8px"><button class="mini sec" data-act="goChart" data-id="${r.p.id}">📊 Gráficos</button><button class="mini sec" data-act="goMap" data-id="${r.p.id}">🗺️ Ver en mapa</button></div></details>`:''}</div>`;
 }
 function buildAdvice(an){
- const t=an.top,ext=S.tarea==='ext',reasons=[],care=[];
+ const t=an.top,ext=esExt(),reasons=[],care=[];
  if(!t||!t.data)return {st:'u',title:'Sin datos suficientes',win:'Actualizá el pronóstico para calcular la jornada.',reasons,care,r:t};
  const old=Date.now()-oldestAt()>12*36e5;
  let st,title,win;const s=t.sum;
@@ -1384,7 +1442,8 @@ function buildAdvice(an){
   if(t.over){st='u';title='Jornada sin tiempo suficiente';win=`No queda una ventana de ${S.duracion} h hasta las ${hm(jornada().e)}. Elegí otro día.`}
   else if(st==='g'){title='Empezá por '+t.p.nombre;win=`✓ Ventana favorable ${hm(w.s)}–${hm(w.end)}`;
    reasons.push(an.ranked.length>1?'Es la mejor combinación de inicio temprano y menor riesgo entre las localidades comparadas.':'Hay un período continuo dentro de tus límites.');
-   reasons.push(`En la ventana: lluvia máx. ${fnum(s.prob)}% (límite ${S.limites.probY}%), ${fnum(s.mm,1)} mm, ráfagas ${fnum(s.gust)} km/h (límite ${S.limites.gustY}), viento ${fnum(s.wind)} km/h (límite ${S.limites.windY}).`);
+   reasons.push(`En la ventana: lluvia máx. ${fnum(s.prob)}% (aviso desde ${S.limites.probY}%), ${fnum(s.mm,1)} mm, ráfagas ${fnum(s.gust)} km/h (aviso desde ${S.limites.gustY}).`);
+   reasons.push(`Sensación ${MODO[extMode()]}: ${rango(s.sensMin,s.sensMax)} (cómoda entre ${S.limites.coldY+1} y ${S.limites.heatY-1}°)`+(S.tarea==='sol'?`, UV máx. ${fnum(s.uv)} (aviso desde ${S.limites.uvY}).`:'.'));
    if(t.from>jornada().a)reasons.push(`La hora de llegada (${S.llegada}) ya pasó: se evalúa desde las ${hm(t.from)}.`);
    if(w.s>t.from)reasons.push(`A las ${hm(t.from)} todavía no es favorable: conviene empezar ${hm(w.s)}.`);
    const o=an.ranked[1];if(o&&o.data)reasons.push(o.st==='g'?(o.win.s>w.s?`En ${o.p.nombre} la primera ventana favorable empieza recién ${hm(o.win.s)}.`:`${o.p.nombre} también es favorable desde ${hm(o.win.s)}, con lluvia máx. ${fnum(o.sum.prob)}% y ráfagas ${fnum(o.sum.gust)} km/h.`):`${o.p.nombre} queda en "${ST[o.st].t.toLowerCase()}".`)}
@@ -1396,7 +1455,9 @@ function buildAdvice(an){
    an.ranked.slice(0,3).forEach(r=>{if(r.sum&&r.sum.reasons[0])reasons.push(r.p.nombre+': '+reasonText(r.sum.reasons[0]))});
    care.push('Alternativas: tareas interiores, reprogramar, o revisar otro día en la pestaña Días.')}
   if((st==='r'||st==='y')&&!t.over){for(let h=S.duracion-1;h>=2;h--){let best=null;an.ranked.forEach(r=>r.blocks.forEach(b=>{if(!best&&b[1]-b[0]>=h*60)best=[r,b]}));if(best){care.push(`Sí hay un bloque favorable de al menos ${h} h en ${best[0].p.nombre}: ${hm(best[1][0])}–${hm(best[1][1])}.`);break}}}
-  an.ranked.forEach(r=>{if((r.st==='g'||r.st==='y')&&r.win){const bad=r.slots.find(x=>x.st==='r'&&!x.past&&x.h*60>=r.win.s);if(bad)care.push(`En ${r.p.nombre} empeora desde las ${pad(bad.h)} h${bad.reasons[0]?' ('+bad.reasons[0].label.toLowerCase()+')':''}.`)}});
+  if(!t.over){care.push(...criticalBands(t));
+   if(S.tarea==='sol'&&(st==='y'||st==='r')){const sh=an.ranked.map(r=>analyzePlace(r.p,an.date,'sombra')).find(r=>r.green);if(sh)care.push(`Si conseguís sombra, en ${sh.p.nombre} habría ventana favorable ${hm(sh.green.s)}–${hm(sh.green.end)}.`)}}
+  an.ranked.forEach(r=>{if((r.st==='g'||r.st==='y')&&r.win){const bad=r.slots.find(x=>x.st==='r'&&!x.past&&x.h*60>=r.win.s);if(bad)care.push(`En ${r.p.nombre} empeora desde las ${pad(bad.h)} h${bad.reasons[0]?' ('+bad.reasons[0].label.split(':')[0].toLowerCase()+')':''}.`)}});
  }else{
   st=t.intSt;title=st==='u'?'Sin datos del traslado':'Interiores: empezá por '+t.p.nombre;
   win=st==='g'?'✓ Traslado sin condiciones fuera de límite':st==='y'?'! Realizable, con precaución al trasladarte':'Revisá el pronóstico';
@@ -1405,10 +1466,21 @@ function buildAdvice(an){
   if(t.storm.length)care.push(`Tormenta prevista en ${t.p.nombre} (${t.storm.map(x=>pad(x.h)+' h').join(', ')}): evitá trabajar sobre líneas o equipos expuestos.`);
   const e=analyzeExtHint(an);if(e)care.push(e);
  }
- if(s&&s.temp>=34)care.push(`Calor intenso (hasta ${fnum(s.temp)}°C): hidratación y pausas.`);
  if(an.onlyOut)care.push('Atención: estas localidades están fuera de tu cobertura.');
  if(old){st='u';title='Pronóstico desactualizado';care.unshift('Los datos tienen más de 12 horas. No decidas con esta información.')}
- return {st,title,win,reasons,care:care.slice(0,5),r:t};
+ return {st,title,win,reasons,care:care.slice(0,6),r:t};
+}
+/* horas de la jornada en las que el sol o la temperatura pasan tus límites */
+function criticalBands(r){
+ const out=[],q=r.slots.filter(s=>!s.past);
+ const ranges=list=>{const g=[];list.forEach(s=>{const u=g[g.length-1];if(u&&u[1]===s.h)u[1]=s.h+1;else g.push([s.h,s.h+1])});return g.map(x=>'de '+pad(x[0])+' a '+pad(x[1])+' h').join(' y ')};
+ const has=(s,k)=>s.reasons.some(x=>x.k===k);
+ const sun=q.filter(s=>has(s,'heat')||has(s,'uv'));
+ if(sun.length){const what=[];if(sun.some(s=>has(s,'heat')))what.push(`calor (sensación hasta ${fnum(maxOf(sun.map(s=>s.heat)))}°)`);if(sun.some(s=>has(s,'uv')))what.push(`sol fuerte (UV hasta ${fnum(maxOf(sun.map(s=>s.uv)))})`);
+  out.push(`Franja crítica en ${r.p.nombre} ${ranges(sun)}: ${what.join(' y ')}. Dejá lo más expuesto fuera de esa franja; protector solar, gorra, agua y pausas.`)}
+ const cold=q.filter(s=>has(s,'cold'));
+ if(cold.length)out.push(`Frío en ${r.p.nombre} ${ranges(cold)} (sensación desde ${fnum(minOf(cold.map(s=>s.cold)))}°): abrigo y cuidado con las manos, sobre todo en altura.`);
+ return out;
 }
 function analyzeExtHint(an){const g=an.all.filter(r=>r.green&&r.cov.k!=='out').sort((a,b)=>a.green.s-b.green.s)[0];return g?`Si también tenés exteriores: ${g.p.nombre} tiene ventana favorable ${hm(g.green.s)}–${hm(g.green.end)}.`:''}
 let lastAdvice=null;
@@ -1417,15 +1489,18 @@ function renderReco(an){
  if(!S.lugares.length){el.innerHTML=`<div class="card"><h2>👋 Empecemos</h2><p class="sub">Con un punto de tu zona ya podés planificar la jornada.</p><div style="display:grid;gap:8px"><button data-act="addPlace">1 · Agregar mi primera localidad</button><button class="sec" data-act="drawZone">2 · Dibujar mi zona de trabajo</button><button class="sec" data-act="demoOn">Ver un ejemplo (Zona Oeste GBA)</button><button class="sec" data-nav="ajustes">Poner el nombre de mi negocio</button></div></div>`;lastAdvice=null;return}
  if(!selDate){el.innerHTML=`<div class="empty">${loading?'Descargando pronóstico…':'Todavía no hay pronóstico. <br><button style="margin-top:8px" data-act="refresh">Descargar ahora</button>'}</div>`;lastAdvice=null;return}
  if(!an.all.length){el.innerHTML='<div class="empty">No hay localidades dentro de esta zona. Agregá una con “＋ Localidad”.</div>';lastAdvice=null;return}
- const a=buildAdvice(an);lastAdvice={a,date:an.date};const sum=a.r&&(S.tarea==='ext'?a.r.sum:a.r.trip);
+ const a=buildAdvice(an);lastAdvice={a,date:an.date};const sum=a.r&&(esExt()?a.r.sum:a.r.trip);
+ const mt=(v,t)=>`<div class="metric"><b>${v}</b><span>${t}</span></div>`;
+ const cards=sum?[mt(fnum(sum.prob)+'%','prob. lluvia'),mt(fnum(sum.mm,1),'mm de lluvia'),mt(fnum(sum.gust),'ráfagas km/h'),
+  ...(esExt()?[mt(rango(sum.sensMin,sum.sensMax),'sensación '+(S.tarea==='sol'?'al sol':'a la sombra')),...(S.tarea==='sol'?[mt(fnum(sum.uv),'índice UV máx.')]:[]),mt(rango(sum.tmin,sum.temp),'temp. del aire')]:[])].join(''):'';
  el.innerHTML=`<div class="hero ${a.st}"><div class="htop"><div class="light">${ST[a.st].i}</div><div style="min-width:0"><div style="font-size:12px">${esc(dayName(an.date))}</div><strong>${esc(a.title)}</strong><div class="win">${esc(a.win)}</div></div></div>
- ${sum?`<div class="metrics"><div class="metric"><b>${fnum(sum.prob)}%</b><span>prob. lluvia</span></div><div class="metric"><b>${fnum(sum.mm,1)}</b><span>mm</span></div><div class="metric"><b>${fnum(sum.gust)}</b><span>ráfagas km/h</span></div><div class="metric"><b>${fnum(sum.wind)}</b><span>viento km/h</span></div></div>`:''}
+ ${cards?`<div class="metrics">${cards}</div>`:''}
  ${a.reasons.length?`<h3>¿Por qué?</h3><ul>${a.reasons.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
  ${a.care.length?`<h3>Para tener en cuenta</h3><ul>${a.care.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</div>
  <div class="g2" style="margin-bottom:8px"><button class="wa" data-act="share" data-v="plan">Enviar mi plan</button><button class="wa" data-act="share" data-v="cliente">Avisar a un cliente</button></div>
- <div class="card"><h2>Comparación de localidades</h2><p class="sub">${S.tarea==='ext'?'Ordenadas para decidir dónde empezar. El borde marca la ventana propuesta.':'Ordenadas por estado del traslado. Las celdas muestran el semáforo exterior.'}</p>${an.ranked.map((r,i)=>locCard(r,i+1)).join('')}
+ <div class="card"><h2>Comparación de localidades</h2><p class="sub">${esExt()?'Ordenadas para decidir dónde empezar ('+MODO[extMode()]+'). El borde marca la ventana propuesta.':'Ordenadas por estado del traslado. Las celdas muestran el semáforo exterior a pleno sol.'}</p>${an.ranked.map((r,i)=>locCard(r,i+1)).join('')}
  ${an.outside.length?`<h3>Fuera de tu cobertura</h3>${an.outside.map(r=>locCard(r,0)).join('')}`:''}
- <div class="legend">${['g','y','r','u'].map(k=>`<span>${dot(k)}${ST[k].t}</span>`).join('')}</div></div>`;
+ <div class="legend">${['g','y','r','u'].map(k=>`<span>${dot(k)}${ST[k].t}</span>`).join('')}</div><div class="legend"><span>🌧 lluvia</span><span>⛈ tormenta</span><span>💨 ráfagas</span><span>🔥 calor</span><span>❄️ frío</span><span>☀️ UV</span></div></div>`;
 }
 function renderMapHead(){
  const el=$('mapHead'),a=lastAdvice&&lastAdvice.a;el.hidden=!a||!selDate;if(el.hidden)return;
@@ -1455,12 +1530,12 @@ async function zoneOp(op,id){
 function share(kind){
  if(!lastAdvice){toast('Primero necesito un pronóstico');return}
  const {a,date}=lastAdvice,r=a.r,name=S.negocio||'Clima para Instaladores',at=oldestAt(),day=dayName(date).replace(/^(Hoy|Mañana), /,'').toLowerCase();
- const sum=r&&(S.tarea==='ext'?r.sum:r.trip),vals=sum?`Prob. de lluvia ${fnum(sum.prob)}% · ${fnum(sum.mm,1)} mm · ráfagas ${fnum(sum.gust)} km/h`:'';
+ const sum=r&&(esExt()?r.sum:r.trip),vals=sum?`Prob. de lluvia ${fnum(sum.prob)}% · ${fnum(sum.mm,1)} mm · ráfagas ${fnum(sum.gust)} km/h`+(esExt()?`\nSensación ${MODO[extMode()]} ${rango(sum.sensMin,sum.sensMax)}`+(S.tarea==='sol'?` · UV máx. ${fnum(sum.uv)}`:''):''):'';
  let text;
  if(kind==='plan')text=`*${name}* — ${day}\n${ST[a.st].t.toUpperCase()}: ${a.title}\n${a.win}\n${vals}\nPronóstico Open-Meteo actualizado ${stamp(at)}. Puede cambiar.`;
  else{const w=r&&r.win,hello=`Hola, te escribe ${S.instalador?S.instalador+' de ':''}${name}.`;
   const mid=a.st==='u'?`Todavía no puedo confirmar el pronóstico para el ${day}. Te aviso antes de la visita.`
-   :a.st==='g'&&S.tarea==='ext'?`Para el ${day} en ${r.p.nombre} el pronóstico es favorable entre las ${hm(w.s)} y las ${hm(w.end)}. ¿Confirmamos la visita?`
+   :a.st==='g'&&esExt()?`Para el ${day} en ${r.p.nombre} el pronóstico es favorable entre las ${hm(w.s)} y las ${hm(w.end)}. ¿Confirmamos la visita?`
    :a.st==='r'?`Para el ${day} el pronóstico no es favorable para trabajar en exteriores. ¿Coordinamos otro día?`
    :S.tarea==='int'?`Te escribo para confirmar la visita del ${day} por trabajos en interior.`
    :`Para el ${day} el pronóstico está condicionado. Te confirmo el horario más cerca de la visita.`;
@@ -1473,15 +1548,15 @@ function share(kind){
 /* ============ PANTALLA: DÍAS ============ */
 function renderDays(ds){
  if(!ds.length){$('days').innerHTML='<div class="empty">Agregá localidades en la pestaña Mapa para ver los próximos días.</div>';$('compare').innerHTML='';$('cmpSub').textContent='';return}
- $('days').innerHTML=ds.map(d=>{const an=analyze(d),t=an.top,main=an.ranked,ext=S.tarea==='ext';
+ $('days').innerHTML=ds.map(d=>{const an=analyze(d),t=an.top,main=an.ranked,ext=esExt();
   if(!t)return `<div class="empty">${esc(dayName(d))}: sin localidades en esta zona.</div>`;
   const st=ext?t.st:t.intSt||'u',daily=main.map(r=>{const D=r.data&&r.data.daily,i=D?D.time.indexOf(d):-1;return i<0?null:{min:D.temperature_2m_min[i],max:D.temperature_2m_max[i],code:D.weather_code[i]}}).filter(Boolean);
   const code=(()=>{const D=t.data&&t.data.daily,i=D?D.time.indexOf(d):-1;return i<0?null:D.weather_code[i]})();
   const n=main.filter(r=>r.green).length,all=main.flatMap(r=>r.slots),lo=minOf(daily.map(x=>x.min)),hi=maxOf(daily.map(x=>x.max));
-  const line=ext?(t.over?'Sin tiempo para una ventana completa':n?`${n} de ${main.length} con ventana de ${S.duracion} h · mejor: ${t.p.nombre} ${hm(t.win.s)}`:`Ninguna localidad con ${S.duracion} h favorables`):`Interior: empezar por ${t.p.nombre}`;
+  const line=ext?(t.over?'Sin tiempo para una ventana completa':t.st==='u'?'Faltan datos para confirmar una ventana':n?`${n} de ${main.length} con ventana de ${S.duracion} h · mejor: ${t.p.nombre} ${hm(t.win.s)}`:`Ninguna localidad con ${S.duracion} h favorables`):`Interior: empezar por ${t.p.nombre}`;
   return `<button class="day ${st} ${d===selDate?'on':''}" data-act="openDay" data-v="${d}"><div class="dtop"><div class="dico">${icon(code)}</div><div style="flex:1;min-width:0"><div class="ddate">${esc(dayName(d,true))} ${d.slice(8)}/${d.slice(5,7)}</div><div class="sub" style="margin:0">${esc(wxName(code))}</div></div><div class="dtemp">${fnum(lo)}° / ${fnum(hi)}°</div></div>
-  <div style="margin:8px 0 4px">${badge(st,ext&&t.over?'Fuera de horario':!ext&&st!=='u'?(st==='g'?'Interior OK':'Cuidado en traslado'):'')}</div><div style="font-size:13px">${esc(line)}</div><div class="sub" style="margin:4px 0 0">En jornada: lluvia máx. ${fnum(maxOf(all.map(s=>s.prob)))}% · ${fnum(maxOf(main.map(r=>{const x=r.slots.filter(s=>isNum(s.mm));return x.length?x.reduce((a,s)=>a+s.mm,0):null})),1)} mm · ráfagas ${fnum(maxOf(all.map(s=>s.gust)))} km/h · ${all.filter(s=>s.st==='r').length} franja(s) en rojo (sumando localidades)</div></button>`}).join('');
- const an=analyze(selDate);$('cmpSub').textContent=dayName(selDate)+' · semáforo exterior, hora por hora';
+  <div style="margin:8px 0 4px">${badge(st,ext&&t.over?'Fuera de horario':!ext&&st!=='u'?(st==='g'?'Interior OK':'Cuidado en traslado'):'')}</div><div style="font-size:13px">${esc(line)}</div><div class="sub" style="margin:4px 0 0">En jornada: lluvia máx. ${fnum(maxOf(all.map(s=>s.prob)))}% · ${fnum(maxOf(main.map(r=>{const x=r.slots.filter(s=>isNum(s.mm));return x.length?x.reduce((a,s)=>a+s.mm,0):null})),1)} mm · ráfagas ${fnum(maxOf(all.map(s=>s.gust)))} km/h<br>Sensación ${rango(minOf(all.map(s=>s.sens)),maxOf(all.map(s=>s.sens)))} · UV máx. ${fnum(maxOf(all.map(s=>s.uv)))} · ${all.filter(s=>s.st==='r').length} franja(s) en rojo (sumando localidades)</div></button>`}).join('');
+ const an=analyze(selDate);$('cmpSub').textContent=dayName(selDate)+' · semáforo '+MODO[extMode()]+', hora por hora';
  $('compare').innerHTML=[...an.ranked,...an.outside].map(r=>`<div class="loc"><div class="lhead"><span class="lname">${esc(r.p.nombre)}</span>${covTag(r.cov)}${dot(r.st)}</div>${r.slots.length?strip(r):'<div class="ltxt">Sin datos</div>'}</div>`).join('')||'<div class="empty">Sin localidades en esta zona.</div>';
 }
 
@@ -1523,17 +1598,23 @@ function renderCharts(){
  if(!idx.length){$('charts').innerHTML='<div class="empty">No hay datos de ese día para esta localidad.</div>';$('hourly').innerHTML='';return}
  const times=idx.map(i=>H.time[i]),col=k=>idx.map(i=>H[k]?H[k][i]:null),next=k=>idx.map(i=>H[k]&&i+1<H.time.length?H[k][i+1]:null),j=jornada(),band=[j.a/60,j.e/60],L_=S.limites;
  const lim=(a,b)=>[{v:L_[a],c:'y',t:'Límite amarillo'},{v:L_[b],c:'r',t:'Límite rojo'}];
- $('charts').innerHTML=chart('t',{title:'🌡️ Temperatura (°C)',unit:'°C',times,band,min0:false,series:[{name:'Temperatura',v:col('temperature_2m'),c:'var(--s1)'}]})
+ const m=extMode(),sens=idx.map(i=>{const g=k=>H[k]?H[k][i]:null,t=g('temperature_2m');return sensOf(feel(t,g('relative_humidity_2m'),g('apparent_temperature'),m),t,m)});
+ const temps=[...col('temperature_2m'),...sens],tl=[];
+ if(maxOf(temps)>=L_.heatY-6)tl.push({v:L_.heatY,c:'y',t:'Calor amarillo'},{v:L_.heatR,c:'r',t:'Calor rojo'});
+ if(minOf(temps)!==null&&minOf(temps)<=L_.coldY+4)tl.push({v:L_.coldY,c:'y',t:'Frío amarillo'},{v:L_.coldR,c:'r',t:'Frío rojo'});
+ $('charts').innerHTML=chart('t',{title:'🌡️ Temperatura y sensación (°C)',unit:'°C',times,band,min0:false,limits:tl,series:[{name:'Aire',v:col('temperature_2m'),c:'var(--s2)'},{name:'Sensación '+(m==='sol'?'al sol':'a la sombra'),v:sens,c:'var(--s1)'}]})
+  +chart('u',{title:'☀️ Índice UV',unit:'UV',times,band,bars:true,limits:lim('uvY','uvR'),series:[{name:'UV',v:col('uv_index'),c:'var(--s1)'}]})
   +chart('p',{title:'☔ Probabilidad de lluvia (%)',unit:'%',times,band,bars:true,limits:lim('probY','probR'),series:[{name:'Probabilidad',v:next('precipitation_probability'),c:'var(--s1)'}]})
   +chart('m',{title:'💧 Lluvia prevista (mm/h)',unit:'mm',dec:1,times,band,bars:true,limits:lim('mmY','mmR').slice(1),series:[{name:'Lluvia',v:next('precipitation'),c:'var(--s1)'}]})
-  +chart('w',{title:'💨 Viento y ráfagas (km/h)',unit:'km/h',times,band,limits:[{v:L_.gustY,c:'y',t:'Ráfaga amarillo'},{v:L_.gustR,c:'r',t:'Ráfaga rojo'}],series:[{name:'Viento',v:col('wind_speed_10m'),c:'var(--s2)'},{name:'Ráfagas',v:next('wind_gusts_10m'),c:'var(--s1)'}]});
+  +chart('w',{title:'💨 Viento y ráfagas (km/h)',unit:'km/h',times,band,limits:[{v:L_.gustY,c:'y',t:'Ráfaga amarillo'},{v:L_.gustR,c:'r',t:'Ráfaga rojo'}],series:[{name:'Viento',v:col('wind_speed_10m'),c:'var(--s2)'},{name:'Ráfagas',v:next('wind_gusts_10m'),c:'var(--s1)'}]})
+  +chart('r',{title:'🔆 Radiación solar (W/m²) · informativa',unit:'W/m²',times,band,bars:true,series:[{name:'Radiación',v:next('shortwave_radiation'),c:'var(--s1)'}]});
  let rows=[];
  if(range==='day')rows=times.map(t=>[t.slice(0,10),+t.slice(11,13)]);
  else{const n=nowAt(d),start=H.time.findIndex(t=>t>=n.date+'T'+pad(Math.floor(n.min/60))+':00');if(start>=0)rows=H.time.slice(start,start+36).map(t=>[t.slice(0,10),+t.slice(11,13)])}
  let last='';
- $('hourly').innerHTML=`<p class="sub">${esc(p.nombre)} · descargado ${stamp(e.at)} · la banda azul de los gráficos marca tu jornada</p><div class="tw"><table><thead><tr><th>Hora</th><th>Clima</th><th>Temp.</th><th>Lluvia</th><th>Viento / ráf.</th><th>Exterior</th></tr></thead><tbody>`+
+ $('hourly').innerHTML=`<p class="sub">${esc(p.nombre)} · descargado ${stamp(e.at)} · la banda azul de los gráficos marca tu jornada</p><div class="tw"><table><thead><tr><th>Hora</th><th>Clima</th><th>Temp. / sens.</th><th>UV</th><th>Lluvia</th><th>Viento / ráf.</th></tr></thead><tbody>`+
   (rows.map(([dt,h])=>{const s=slot(d,dt,h),head=dt!==last?`<tr><th colspan="6" style="text-align:left">${esc(dayName(dt))}</th></tr>`:'';last=dt;
-   return head+`<tr><td><b>${pad(h)} h</b></td><td title="${esc(wxName(s.code))}">${icon(s.code)}<small>${esc(wxName(s.code))}</small></td><td>${fnum(s.temp)}°</td><td>${fnum(s.prob)}%<small>${fnum(s.mm,1)} mm</small></td><td>${fnum(s.wind)} / ${fnum(s.gust)}<small>km/h</small></td><td>${dot(s.st)}<small>${s.st==='r'?'Evitar':s.st==='y'?'Cuidado':s.st==='g'?'Bien':'S/D'}</small></td></tr>`}).join('')||'<tr><td colspan="6">Sin datos horarios.</td></tr>')+'</tbody></table></div><p class="sub" style="margin-top:8px">Cada fila resume la hora que comienza en ese horario.</p>';
+   return head+`<tr><td><b>${pad(h)} h</b><small>${dot(s.st)}</small><small>${s.st==='r'?'Evitar':s.st==='y'?'Cuidado':s.st==='g'?'Bien':'S/D'}</small></td><td title="${esc(wxName(s.code))}">${icon(s.code)}<small>${esc(wxName(s.code))}</small></td><td>${fnum(s.temp)}°<small>sens. ${fnum(s.sens)}°</small></td><td>${fnum(s.uv)}<small>${fnum(s.rad)} W/m²</small></td><td>${fnum(s.prob)}%<small>${fnum(s.mm,1)} mm</small></td><td>${fnum(s.wind)} / ${fnum(s.gust)}<small>km/h</small></td></tr>`}).join('')||'<tr><td colspan="6">Sin datos horarios.</td></tr>')+'</tbody></table></div><p class="sub" style="margin-top:8px">Cada fila resume la hora que comienza en ese horario. Semáforo y sensación calculados '+MODO[extMode()]+'.</p>';
 }
 
 /* ============ PANTALLA: CONSULTA PUNTUAL ============ */
@@ -1551,14 +1632,16 @@ function renderQuery(){
  if(Q.loading){el.innerHTML='<div class="empty">Consultando el pronóstico…</div>';return}
  if(!e){el.innerHTML=`<div class="empty">${esc(Q.error||'Sin datos')}<br><button style="margin-top:8px" data-act="recent" data-id="${p.id}">Reintentar</button></div>`;return}
  const d=e.data,cur=d.current||{},n=nowAt(d),sl=slot(d,n.date,Math.floor(n.min/60));
- const ev=evaluate({prob:sl.prob,mm:cur.precipitation,gust:cur.wind_gusts_10m,wind:cur.wind_speed_10m,code:cur.weather_code});
+ const f=feel(cur.temperature_2m,cur.relative_humidity_2m,cur.apparent_temperature,extMode());
+ const ev=evaluate({prob:sl.prob,mm:cur.precipitation,gust:cur.wind_gusts_10m,code:cur.weather_code,heat:round(f.heat),cold:round(f.cold),uv:sl.uv});
+ const evR=ev.reasons.map(x=>`<li>${esc(x.k==='code'?x.label:`${x.label} ${fnum(x.x,x.dec)}${x.unit}`)}</li>`).join('');
  const saved=S.lugares.some(x=>km(x.lat,x.lon,p.lat,p.lon)<0.8);
  const days=(d.daily&&d.daily.time||[]).filter(x=>x>=n.date).map(date=>{const r=analyzePlace(p,date);return `<div class="loc"><div class="lhead"><span class="lname">${esc(dayName(date,true))}</span>${dot(r.st)}</div><div class="ltxt">${esc(windowText(r))}</div>${r.slots.length?strip(r):''}</div>`}).join('');
  el.innerHTML=`${Q.error?`<div class="banner r"><span>${esc(Q.error)} Datos guardados del ${stamp(e.at)}.</span></div>`:''}<div class="card"><h2>${esc(p.nombre)}</h2><p class="sub">${esc(p.region)}</p>
  <div class="banner ${c.k==='out'?'y':''}"><span><b>${c.k==='in'?'● Dentro de tu cobertura':c.k==='out'?'○ Fuera de tu cobertura':'Cobertura sin definir'}</b><br>${esc(c.k==='ref'?'Dibujá una zona para saber si queda dentro o fuera.':c.txt)}</span></div>
- <div class="now">${icon(cur.weather_code)} ${fnum(cur.temperature_2m)}°C</div><div>${esc(wxName(cur.weather_code))} · sensación ${fnum(cur.apparent_temperature)}°C</div>
+ <div class="now">${icon(cur.weather_code)} ${fnum(cur.temperature_2m)}°C</div><div>${esc(wxName(cur.weather_code))} · sensación ${MODO[extMode()]} ${fnum(sensOf(f,cur.temperature_2m,extMode()))}°C · UV ${fnum(sl.uv)}</div>
  <div class="sub" style="margin:5px 0">Humedad ${fnum(cur.relative_humidity_2m)}% · lluvia ${fnum(cur.precipitation,1)} mm · prob. de lluvia en esta hora ${fnum(sl.prob)}%<br>Viento ${fnum(cur.wind_speed_10m)} km/h · ráfagas ${fnum(cur.wind_gusts_10m)} km/h</div>
- ${badge(ev.st)}<p class="sub" style="margin-top:8px">Condición estimada por modelo para ${esc(String(cur.time||'').slice(11,16)||'—')} h · descargada ${stamp(e.at)}</p>
+ ${badge(ev.st)}${evR?`<ul class="sub" style="margin:8px 0 0;padding-left:18px">${evR}</ul>`:''}<p class="sub" style="margin-top:8px">Condición estimada por modelo para ${esc(String(cur.time||'').slice(11,16)||'—')} h · descargada ${stamp(e.at)}</p>
  <div class="g2">${saved?'<button class="sec" disabled>✓ En mi lista</button>':`<button data-act="addQuery">＋ Agregar a mi lista</button>`}<button class="sec" data-act="queryMap">🗺️ Ver en el mapa</button></div></div>
  <div class="card"><h2>Ventanas de trabajo en ${esc(p.nombre)}</h2>${days}</div>`;
 }
@@ -1573,12 +1656,13 @@ function fillSelects(){
 }
 function renderSettings(){
  const bks=store.json(KEY_BK,[]),errs=store.json(KEY_ERR,[]),standalone=matchMedia('(display-mode: standalone)').matches;
- const LBL={probY:['Prob. lluvia · amarillo','%',5],probR:['Prob. lluvia · rojo','%',5],mmY:['Lluvia mm/h · amarillo','',0.1],mmR:['Lluvia mm/h · rojo','',0.1],windY:['Viento km/h · amarillo','',2],windR:['Viento km/h · rojo','',2],gustY:['Ráfagas km/h · amarillo','',5],gustR:['Ráfagas km/h · rojo','',5]};
- $('settings').innerHTML=`
+ const LBL={heatY:['Calor °C · amarillo','°',1],heatR:['Calor °C · rojo','°',1],coldY:['Frío °C o menos · amarillo','°',1],coldR:['Frío °C o menos · rojo','°',1],uvY:['Índice UV · amarillo','',1],uvR:['Índice UV · rojo','',1],
+  probY:['Prob. lluvia · amarillo','%',5],probR:['Prob. lluvia · rojo','%',5],mmY:['Lluvia mm/h · amarillo','',0.1],mmR:['Lluvia mm/h · rojo','',0.1],gustY:['Ráfagas km/h · amarillo','',5],gustR:['Ráfagas km/h · rojo','',5]};
+ $('settings').innerHTML=tarjetaCuenta()+`
  <div class="card"><h2>🏷️ Mi negocio</h2><label class="f">Nombre del negocio<input data-text="negocio" maxlength="50" value="${esc(S.negocio)}" placeholder="Ej.: Seguridad del Oeste"></label><label class="f" style="margin-top:8px">Nombre del instalador<input data-text="instalador" maxlength="50" value="${esc(S.instalador)}" placeholder="Tu nombre"></label><p class="sub" style="margin:8px 0 0">Aparecen en el encabezado y en los mensajes. Se guardan solo en este dispositivo.</p></div>
  <div class="card"><h2>🕗 Mi jornada</h2><div class="g3"><label class="f">Llegada<select data-set="llegada"></select></label><label class="f">Instalación<select data-set="duracion"></select></label><label class="f">Fin<select data-set="fin"></select></label></div></div>
  <div class="card"><h2>🚦 Límites del semáforo</h2><div class="seg">${[['normal','Normal'],['altura','Altura'],['propio','Propio']].map(([v,t])=>`<button data-act="profile" data-v="${v}" class="${S.perfil===v?'on':''}">${t}</button>`).join('')}</div>
-  <p class="sub">“Altura” es más estricto, pensado para escalera o techo. Son criterios orientativos que podés ajustar; no son una norma de seguridad.</p>
+  <p class="sub">“Altura” es más estricto con lluvia y ráfagas, pensado para escalera o techo. A pleno sol cuentan la sensación térmica y el UV; con sombra, el índice de calor; en interior, solo el traslado. Son criterios orientativos que podés ajustar; no son una norma de seguridad.</p>
   <details ${S.perfil==='propio'?'open':''}><summary>Ver y ajustar valores</summary>${Object.entries(LBL).map(([k,[t,u,s]])=>`<div class="stepper"><span>${t}</span><button class="sec" data-act="step" data-k="${k}" data-s="${-s}" aria-label="Bajar ${t}">−</button><output>${String(S.limites[k]).replace('.',',')}${u}</output><button class="sec" data-act="step" data-k="${k}" data-s="${s}" aria-label="Subir ${t}">+</button></div>`).join('')}</details></div>
  <div class="card"><h2>🎨 Apariencia</h2><div class="seg" style="margin:0">${[['auto','Automático'],['light','Claro ☀️'],['dark','Oscuro 🌙']].map(([v,t])=>`<button data-act="setTheme" data-v="${v}" class="${S.tema===v?'on':''}">${t}</button>`).join('')}</div></div>
  <div class="card"><h2>📲 App en el celular</h2>${standalone?'<p class="sub">✓ Ya la estás usando instalada.</p>':'<button style="width:100%" data-act="install">Instalar app</button><p class="sub" style="margin:8px 0 0">Si no aparece el aviso: en Chrome tocá ⋮ y elegí “Instalar app” o “Agregar a pantalla principal”.</p>'}<a class="btn" style="margin-top:8px" href="ayuda/index.html">📖 Instructivo</a></div>
@@ -1586,7 +1670,7 @@ function renderSettings(){
   ${bks.length?`<label class="f" style="margin-top:9px">Copias automáticas (últimos 7 días de uso)<select id="bkSel">${bks.map((b,i)=>`<option value="${i}">${esc(b.fecha.split('-').reverse().join('/'))} · ${(b.data.lugares||[]).length} localidades · ${(b.data.zonas||[]).length} zonas</option>`).join('')}</select></label><button class="sec" style="width:100%;margin-top:7px" data-act="restoreAuto">Volver a esa copia</button>`:''}
   ${store.get(KEY_PREV)?'<button class="sec" style="width:100%;margin-top:7px" data-act="undoLast">↶ Deshacer el último borrado o restauración</button>':''}</div>
  <div class="card"><h2>🧪 Modo Práctica</h2><p class="sub">Carga una zona y localidades de ejemplo para aprender. No toca tus datos.</p><div class="g2"><button data-act="demoOn">Cargar ejemplo</button><button class="sec" data-act="demoOff">Quitar ejemplo</button></div></div>
- <div class="card"><h2>ℹ️ Fuentes y privacidad</h2><p class="sub">Pronóstico: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (combina modelos de servicios meteorológicos nacionales; CC BY 4.0). Búsqueda de localidades: Open-Meteo / GeoNames. Mapa: OpenStreetMap.<br><br>Versión beta de prueba: usa el servicio gratuito de Open-Meteo, previsto para uso no comercial.<br><br>Tus datos quedan en este dispositivo. Para consultar el clima y el mapa se envían coordenadas y búsquedas a esos servicios.</p><a class="btn" href="https://www.smn.gob.ar/alertas" target="_blank" rel="noopener">⚠️ Ver alertas oficiales del SMN</a></div>
+ <div class="card"><h2>ℹ️ Fuentes y privacidad</h2><p class="sub">Pronóstico: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (combina modelos de servicios meteorológicos nacionales; CC BY 4.0). Búsqueda de localidades: Open-Meteo / GeoNames. Mapa: OpenStreetMap.<br><br>Versión beta de prueba: usa el servicio gratuito de Open-Meteo, previsto para uso no comercial.<br><br>${LIC_ON?'Tus localidades y zonas quedan solo en este dispositivo. Para tu cuenta se guardan en Firebase (Google) tu nombre, correo, último ingreso y los errores de la app.':'Tus datos quedan en este dispositivo.'} Para consultar el clima y el mapa se envían coordenadas y búsquedas a esos servicios.</p><a class="btn" href="https://www.smn.gob.ar/alertas" target="_blank" rel="noopener">⚠️ Ver alertas oficiales del SMN</a></div>
  <div class="card"><h2>🛠️ Diagnóstico</h2><p class="sub">Versión ${CONFIG.version} · ${errs.length} error(es) registrados</p>${errs[0]?`<p class="sub">Último: ${esc(errs[0].d)} — ${esc(errs[0].m)}</p>`:''}<button class="sec" style="width:100%" data-act="copyDiag">Copiar informe</button></div>`;
  fillSelects();
 }
@@ -1644,7 +1728,173 @@ function renderAll(){
 let selSig='';
 function fillSelectsIfNeeded(){const s=[S.llegada,S.duracion,S.fin,view==='ajustes'].join('|');if(s!==selSig){selSig=s;fillSelects()}}
 const byId=id=>S.lugares.find(p=>p.id===id);
+/* ============ CUENTA, PRUEBA GRATIS Y ADMIN ============
+   Se enciende solo cuando appConfig.licencia.firebase tiene datos.
+   Los datos de trabajo (localidades y zonas) nunca se borran ni salen del equipo. */
+const LIC=DATOS.licencia||{};
+const LIC_ON=!!(LIC.firebase&&LIC.firebase.apiKey&&LIC.firebase.projectId);
+const KEY_LIC='climaInstaladores.cuenta', DIA=86400000, GRACIA=7*DIA;
+let fbAuth=null,fbDb=null,cuenta=null,licError='',sesionLista=false,errEnviados=0,licSeq=0,licPintado='',enCurso=null;
+
+function estadoCuenta(){
+ if(!LIC_ON)return {e:'libre'};
+ const c=cuenta;if(!c)return {e:'sin'};
+ const dias=c.hasta===null?null:Math.ceil((c.hasta-Date.now())/DIA);
+ if(!c.admin&&dias!==null&&dias<=0)return {e:'vencida'};
+ if(Date.now()-c.visto>GRACIA)return {e:'revisar'};
+ return c.admin||dias===null?{e:'cliente'}:{e:'demo',dias};
+}
+const idCorto=id=>String(id||'').slice(0,8);
+const waActivar=()=>'https://wa.me/'+String(LIC.waVentas||'').replace(/\D/g,'')+'?text='+encodeURIComponent('Hola! Quiero activar mi cuenta de Clima para Instaladores. Mi ID de cuenta: '+idCorto(cuenta&&cuenta.uid));
+const conTiempo=(p,ms=12000)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(Error('tiempo agotado')),ms))]);
+
+function cargarScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{s.remove();no(Error('sin conexión'))};document.head.appendChild(s)})}
+let cargando=null;
+function cargarFirebase(){
+ if(fbAuth)return Promise.resolve();
+ return cargando||(cargando=(async()=>{
+  const base='https://www.gstatic.com/firebasejs/'+LIC.firebaseVersion+'/firebase-';
+  if(!window.firebase)await cargarScript(base+'app-compat.js');
+  if(!window.firebase.auth)await cargarScript(base+'auth-compat.js');
+  if(!window.firebase.firestore)await cargarScript(base+'firestore-compat.js');
+  if(!firebase.apps.length)firebase.initializeApp(LIC.firebase);
+  fbDb=firebase.firestore();fbAuth=firebase.auth();
+  fbAuth.onAuthStateChanged(alCambiarSesion);
+ })().catch(e=>{cargando=null;throw e}));
+}
+function iniciarLicencia(){
+ if(!LIC_ON)return;
+ const c=store.json(KEY_LIC,null);
+ if(c&&typeof c.uid==='string'&&(c.hasta===null||isNum(c.hasta))&&isNum(c.visto))cuenta=c;
+ pintarLicencia();
+ cargarFirebase().catch(e=>{licError=e.message;pintarLicencia()});
+}
+function alCambiarSesion(u){
+ sesionLista=true;
+ if(!u){licSeq++;enCurso=null;cuenta=null;try{localStorage.removeItem(KEY_LIC)}catch(e){}cerrarAdmin();pintarLicencia();return}
+ if(cuenta&&cuenta.uid!==u.uid)cuenta=null;
+ verificarCuenta(u);
+}
+async function verificarCuenta(u){
+ if(enCurso===u.uid)return;enCurso=u.uid; // evita crear la cuenta dos veces
+ const seq=++licSeq;licError='';pintarLicencia();
+ try{
+  const ref=fbDb.collection('usuarios').doc(u.uid);
+  const snap=await conTiempo(ref.get());
+  if(!snap.exists&&snap.metadata&&snap.metadata.fromCache)throw Error('sin conexión');
+  let admin=false;
+  try{admin=!!(await conTiempo(fbDb.collection('admins').doc(u.uid).get(),6000)).exists}catch(e){}
+  const FV=firebase.firestore.FieldValue,TS=firebase.firestore.Timestamp;
+  const base={email:u.email||'',nombre:String(u.displayName||'').slice(0,100),ult:FV.serverTimestamp()};
+  let d=snap.exists?snap.data():null;
+  if(!d||d.demoHasta===undefined){
+   const demoHasta=TS.fromMillis(Date.now()+LIC.diasPrueba*DIA);
+   if(!d)await conTiempo(ref.set({...base,creado:FV.serverTimestamp(),demoHasta}));
+   else await conTiempo(ref.set({...base,demoHasta},{merge:true}));
+   d={demoHasta};
+  }else ref.set(base,{merge:true}).catch(e=>logError('cuenta',e));
+  if(seq!==licSeq)return;
+  cuenta={uid:u.uid,email:base.email,hasta:d.demoHasta===null?null:d.demoHasta.toMillis(),admin,visto:Date.now()};
+  store.set(KEY_LIC,JSON.stringify(cuenta));
+ }catch(e){if(seq!==licSeq)return;licError=e.code||e.message;logError('cuenta',e)}
+ finally{if(seq===licSeq)enCurso=null}
+ pintarLicencia();
+}
+function pintarLicencia(){
+ if(!LIC_ON)return;
+ const st=estadoCuenta(),g=$('gate'),ban=$('licBanner');
+ const user=fbAuth&&fbAuth.currentUser;
+ const err=licError?`<div class="err">No se pudo completar (${esc(licError)}). Revisá tu conexión.</div>`:'';
+ const salir=user||cuenta?'<button class="sec" data-act="salir">Cerrar sesión</button>':'';
+ let html='';
+ if(st.e==='sin'){
+  if(!fbAuth&&licError)html=`<h2 id="gateTitle">Necesitás conexión para ingresar</h2>${err}<button data-act="revisar">Reintentar</button>`;
+  else if(!sesionLista||(user&&!licError))html='<h2 id="gateTitle">Preparando tu cuenta…</h2><p>Un momento.</p>';
+  else if(user)html=`<h2 id="gateTitle">No pudimos verificar tu cuenta</h2>${err}<button data-act="revisar">Reintentar</button>${salir}`;
+  else html=`<h2 id="gateTitle">Probalo gratis ${LIC.diasPrueba} días</h2><p>Pronóstico convertido en decisiones para planificar tus instalaciones.</p>${err}<button data-act="ingresar">Ingresar con Google</button><p>Si la ventana no se abre, entrá desde <b>Chrome</b> (no desde la vista previa de otra app).</p>`;
+ }else if(st.e==='vencida')html=`<h2 id="gateTitle">Terminó tu prueba</h2><p>Tus localidades y zonas siguen guardadas en este equipo. Activá tu cuenta para continuar.</p>${err}<a class="btn" href="${esc(waActivar())}" target="_blank" rel="noopener">Activar mi cuenta</a><button class="sec" data-act="revisar">Ya me activaron: comprobar</button><button class="sec" data-act="download">Descargar mi copia de datos</button>${salir}<p>ID de cuenta: ${esc(idCorto(cuenta.uid))}</p>`;
+ else if(st.e==='revisar')html=`<h2 id="gateTitle">Conectate para verificar tu cuenta</h2><p>Hace más de 7 días que no se comprueba.</p>${err}<button data-act="revisar">Comprobar ahora</button>${salir}`;
+ const firma=st.e+'|'+(st.dias||'')+'|'+(cuenta?cuenta.admin:'')+'|'+html;
+ if(firma===licPintado)return;licPintado=firma;
+ g.hidden=!html;
+ g.innerHTML=html?`<div class="gatebox"><svg viewBox="0 0 64 64" aria-hidden="true"><use href="#logo"/></svg>${html}</div>`:'';
+ document.querySelectorAll('header,main,nav').forEach(x=>x.inert=!!html);
+ ban.hidden=st.e!=='demo';
+ if(st.e==='demo'){ban.className=st.dias<=3?'urg':'';ban.innerHTML=`<span>Prueba gratis: ${st.dias===1?'queda 1 día':'quedan '+st.dias+' días'}</span><a class="btn mini" href="${esc(waActivar())}" target="_blank" rel="noopener">Activar</a>`}
+ const f=document.activeElement;
+ if(view==='ajustes'&&!(f&&f.tagName==='INPUT'))renderSettings();
+}
+function revisarCuenta(){
+ if(!LIC_ON)return;
+ if(fbAuth&&!fbAuth.currentUser){pintarLicencia();return} // conserva el error de ingreso a la vista
+ licError='';
+ if(!fbAuth){pintarLicencia();cargarFirebase().catch(e=>{licError=e.message;pintarLicencia()});return}
+ verificarCuenta(fbAuth.currentUser);
+}
+async function ingresarGoogle(){
+ try{licError='';const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});await fbAuth.signInWithPopup(p)}
+ catch(e){licError=e.code||e.message;logError('ingreso',e);pintarLicencia()}
+}
+async function cerrarSesion(){
+ try{if(fbAuth)await fbAuth.signOut();else{cuenta=null;localStorage.removeItem(KEY_LIC);pintarLicencia()}}catch(e){toast('No se pudo cerrar sesión')}
+}
+function tarjetaCuenta(){
+ if(!LIC_ON||!cuenta)return '';
+ const st=estadoCuenta(),txt=cuenta.admin?'Administrador':st.e==='cliente'?'✓ Cuenta activada':st.e==='demo'?`Prueba gratis: ${st.dias} día(s) restantes`:'Pendiente de verificación';
+ return `<div class="card"><h2>👤 Mi cuenta</h2><p class="sub">${esc(cuenta.email)}<br><b>${txt}</b><br><span style="overflow-wrap:anywhere">ID: ${esc(cuenta.uid)}</span></p><div style="display:grid;gap:8px">${st.e==='demo'?`<a class="btn" href="${esc(waActivar())}" target="_blank" rel="noopener">Activar mi cuenta</a>`:''}<button class="sec" data-act="copiarId">Copiar ID de cuenta</button><button class="sec" data-act="revisar">Comprobar mi cuenta</button><button class="sec" data-act="salir">Cerrar sesión</button></div></div>`;
+}
+function enviarError(donde,err){
+ if(!fbDb||!fbAuth||!fbAuth.currentUser||errEnviados>=5)return;errEnviados++;
+ fbDb.collection('errores').add({app:'clima',v:CONFIG.version,msg:(donde+': '+String(err&&err.message||err)).slice(0,300),uid:fbAuth.currentUser.uid,ua:navigator.userAgent.slice(0,160),ts:firebase.firestore.FieldValue.serverTimestamp()}).catch(()=>{});
+}
+
+/* Menú oculto: 5 toques al logo o al nombre; abre solo con la cuenta administradora */
+let toques=0,toqueT=null;
+document.addEventListener('click',e=>{
+ if(!e.target.closest('header .logo, #bizName'))return;
+ toques++;clearTimeout(toqueT);toqueT=setTimeout(()=>toques=0,3000);
+ if(toques>=5){toques=0;if(cuenta&&cuenta.admin&&fbDb)abrirAdmin()}
+});
+function cerrarAdmin(){$('admin').hidden=true;$('admin').innerHTML=''}
+async function abrirAdmin(){
+ const el=$('admin');el.hidden=false;
+ const marco=body=>{el.innerHTML=`<div class="admbox"><div class="card"><h2>Panel del administrador</h2><button class="sec" data-act="admCerrar">Cerrar</button></div>${body}</div>`};
+ if(!el.innerHTML)marco('<div class="card">Cargando…</div>');
+ try{
+  const q=await conTiempo(fbDb.collection('usuarios').get());
+  const ms=x=>x&&x.toMillis?x.toMillis():0;
+  const l=q.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>ms(b.ult)-ms(a.ult));
+  if(el.hidden)return;
+  const fila=u=>{
+   const yo=u.id===cuenta.uid,cli=u.demoHasta===null,dias=cli||!u.demoHasta?0:Math.ceil((ms(u.demoHasta)-Date.now())/DIA);
+   const est=yo?'Administrador':cli?'<span style="color:var(--g)">✓ Cliente</span>':!u.demoHasta?'Sin prueba iniciada':dias>0?`Prueba: ${dias} día(s)`:'<span style="color:var(--r)">Vencida</span>';
+   const btn=(v,t,c='')=>`<button class="mini ${c}" data-act="adm" data-u="${esc(u.id)}" data-v="${v}">${t}</button>`;
+   const botones=yo?'':cli?btn('quitar','Volver a prueba de 7 días','sec'):btn('7','+7 días','sec')+btn('30','+30 días','sec')+btn('cli','Activar cliente');
+   return `<div class="card"><b>${esc(u.nombre||u.email||'Sin nombre')}</b><p class="sub" style="margin:4px 0">${esc(u.email||'')}<br>ID: ${esc(idCorto(u.id))} · Último ingreso: ${ms(u.ult)?new Date(ms(u.ult)).toLocaleDateString('es-AR'):'—'}</p><b>${est}</b><div class="admrow">${botones}</div></div>`;
+  };
+  marco(`<div class="card"><p class="sub">${l.length} cuenta(s) · ${l.filter(u=>u.demoHasta===null).length} cliente(s)</p></div>`+l.map(fila).join(''));
+ }catch(e){marco(`<div class="card">Error: ${esc(e.code||e.message)}</div>`);logError('admin',e)}
+}
+async function accionAdmin(b){
+ const {u,v}=b.dataset;
+ if(v==='quitar'&&!b.dataset.ok){b.dataset.ok='1';b.textContent='Tocá otra vez para confirmar';b.className='mini danger';return}
+ b.disabled=true;
+ try{
+  const ref=fbDb.collection('usuarios').doc(u),TS=firebase.firestore.Timestamp;
+  if(v==='cli')await conTiempo(ref.update({demoHasta:null}));
+  else if(v==='quitar')await conTiempo(ref.update({demoHasta:TS.fromMillis(Date.now()+7*DIA)}));
+  else{const s=await conTiempo(ref.get()),d=s.data()||{};
+   if(d.demoHasta!==null){const desde=Math.max(Date.now(),d.demoHasta?d.demoHasta.toMillis():0);await conTiempo(ref.update({demoHasta:TS.fromMillis(desde+Number(v)*DIA)}))}}
+  toast('Listo ✓');abrirAdmin();
+ }catch(e){b.disabled=false;toast('Error: '+(e.code||e.message),4500);logError('admin',e)}
+}
+addEventListener('online',()=>revisarCuenta());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&LIC_ON){pintarLicencia();if(!cuenta||Date.now()-cuenta.visto>3600000)revisarCuenta()}});
+setInterval(()=>{if(LIC_ON&&!document.hidden)pintarLicencia()},60000);
+
 const ACT={
+ ingresar:ingresarGoogle,salir:cerrarSesion,revisar:revisarCuenta,adm:accionAdmin,admCerrar:cerrarAdmin,
+ copiarId:()=>{if(cuenta)copy(cuenta.uid)},
  refresh:()=>{refresh(true);if(view==='consulta'&&Q)consult(Q.place)},
  theme:()=>{S.tema=document.documentElement.dataset.theme==='dark'?'light':'dark';save();applyTheme();if(view==='ajustes')renderSettings()},
  setTheme:b=>{S.tema=b.dataset.v;save();applyTheme();renderSettings()},
@@ -1673,8 +1923,11 @@ const ACT={
  addQuery:()=>{if(Q&&addPlace(Q.place))renderQuery()},
  queryMap:()=>{if(!Q)return;const p=Q.place;go('mapa');extraLayer.clearLayers();setTimeout(()=>{map.invalidateSize();map.setView([p.lat,p.lon],12);L.circleMarker([p.lat,p.lon],{radius:10,color:'#fff',weight:3,fillColor:'#a855f7',fillOpacity:1}).addTo(extraLayer).bindPopup(`<b>Consulta: ${esc(p.nombre)}</b><br>${esc(coverage(p).txt)}`).openPopup()},120)},
  profile:b=>{S.perfil=b.dataset.v;if(PRESETS[S.perfil])S.limites={...PRESETS[S.perfil]};save();renderSettings();renderAll()},
- step:b=>{const k=b.dataset.k,L_=S.limites;let v=Math.round((L_[k]+Number(b.dataset.s))*10)/10;const base=k.slice(0,-1);v=Math.max(k.startsWith('mm')?0.1:5,Math.min(150,v));
-  if(k.endsWith('Y'))v=Math.min(v,L_[base+'R']);else v=Math.max(v,L_[base+'Y']);L_[k]=v;S.perfil='propio';save();renderSettings();$('settings').querySelector('details').open=true;renderAll()},
+ step:b=>{const k=b.dataset.k,L_=S.limites,base=k.slice(0,-1),[min,max]={prob:[5,100],mm:[0.1,150],gust:[10,150],heat:[20,55],cold:[-20,20],uv:[1,15]}[base];
+  let v=Math.max(min,Math.min(max,Math.round((L_[k]+Number(b.dataset.s))*10)/10));
+  /* el rojo siempre es más exigente que el amarillo (en frío, hacia abajo) */
+  if(k.endsWith('Y'))v=base==='cold'?Math.max(v,L_[base+'R']):Math.min(v,L_[base+'R']);else v=base==='cold'?Math.min(v,L_[base+'Y']):Math.max(v,L_[base+'Y']);
+  L_[k]=v;S.perfil='propio';save();renderSettings();$('settings').querySelector('details').open=true;renderAll()},
  install:async()=>{const e=window.__instalar;if(!e){await ask({title:'Instalar la app',html:'En Chrome para Android: tocá <b>⋮</b> (arriba a la derecha) y elegí <b>Instalar app</b> o <b>Agregar a pantalla principal</b>.',ok:'Entendido',cancel:'Cerrar'});return}e.prompt();await e.userChoice;window.__instalar=null;renderStatus()},
  dismiss:()=>{sessionDismiss=true;renderStatus()},
  download,restore:()=>$('restoreFile').click(),
@@ -1708,7 +1961,7 @@ setInterval(()=>{if(document.hidden||drawing)return;tick++;const at=oldestAt();i
 
 /* ============ ARRANQUE ============ */
 applyTheme();autoBackup();fillSelects();
-show(location.hash.slice(1)||'mapa');fitAll();refresh();
+show(location.hash.slice(1)||'mapa');fitAll();refresh();iniciarLicencia();
 setTimeout(()=>{const s=$('splash');s.style.opacity=0;setTimeout(()=>s.remove(),320)},350);
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(e=>logError('service worker',e)));
 </script>
