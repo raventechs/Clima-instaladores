@@ -2,7 +2,14 @@
 <!--
 =====================================================================
  CLIMA PARA INSTALADORES · RavenTechs
- Versión: 2.4.0 (beta) · Fecha: 01/12/2026
+ Versión: 2.5.0 (beta) · Fecha: 02/12/2026
+
+ CAMBIOS 2.5.0
+  - Vista rápida: la lluvia no se muestra con 5 % o menos (aparece al pasar de 5 %)
+  - Zonas: se tocan en el mapa para editarlas o eliminarlas; lista "Mis zonas" en Ajustes;
+    al eliminar aparece "Deshacer"
+  - Con cuenta: localidades, zonas y preferencias se guardan en la nube (colección datos) y se
+    recuperan al ingresar en otro equipo. Nunca se borran: ante una diferencia, el usuario elige
 
  CAMBIOS 2.4.0
   - Vista rápida en el mapa: UV, lluvia y ráfagas de las próximas 3 horas por localidad
@@ -987,7 +994,7 @@ footer{font-size:11.5px;color:var(--muted);text-align:center;padding:6px 8px 4px
 <script type="application/json" id="appConfig">
 {
  "config": {
-  "version": "2.4.0",
+  "version": "2.5.0",
   "apiClima": "https://api.open-meteo.com/v1/forecast",
   "apiGeo": "https://geocoding-api.open-meteo.com/v1/search",
   "mapaUrl": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
@@ -1090,12 +1097,20 @@ function loadState(){
  return defaults();
 }
 let S=loadState();
-function save(){if(!store.set(KEY,JSON.stringify(S)))toast('No se pudo guardar en este dispositivo (almacenamiento bloqueado o lleno)',5000);else autoBackup()}
+let syncT=null,syncUid=null,syncBusy=false,syncApplying=false;
+function save(){if(!store.set(KEY,JSON.stringify(S)))toast('No se pudo guardar en este dispositivo (almacenamiento bloqueado o lleno)',5000);else{autoBackup();marcarSucio()}}
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 function autoBackup(){
  if(!S.lugares.length&&!S.zonas.length&&!S.negocio)return;
  const l=store.json(KEY_BK,[]);if(l[0]&&l[0].fecha===today())return;
  l.unshift({fecha:today(),data:S});store.set(KEY_BK,JSON.stringify(l.slice(0,7)));
+}
+const KEY_SYNC='climaInstaladores.sync';
+const leerSync=()=>store.json(KEY_SYNC,null),guardaSync=o=>store.set(KEY_SYNC,JSON.stringify(o));
+function marcarSucio(){
+ try{if(!LIC_ON||syncApplying)return}catch(e){return} /* LIC_ON aún no existe durante el arranque */
+ const s=leerSync()||{};guardaSync({uid:s.uid||'',ts:s.ts||0,sucio:true});
+ if(syncUid){clearTimeout(syncT);syncT=setTimeout(empujar,4000)}
 }
 const keepPrevious=()=>store.set(KEY_PREV,JSON.stringify({fecha:new Date().toISOString(),data:S}));
 
@@ -1319,7 +1334,7 @@ function glance(p){
  const lvl=(...ks)=>{const r=s.reasons.filter(r=>ks.includes(r.k));return r.some(r=>r.lvl==='r')?'r':r.length?'y':''};
  const items=[];
  if(mode!=='int')items.push({i:'☀️',v:fnum(s.uv),l:lvl('uv'),t:'UV'});
- items.push({i:lvl('code')==='r'?'⛈':'🌧',v:fnum(s.prob)+'%',l:lvl('prob','mm','code'),t:'lluvia'});
+ {const lp=lvl('prob','mm','code');items.push({i:lvl('code')==='r'?'⛈':'🌧',v:fnum(s.prob)+'%',l:lp,t:'lluvia',q:!lp&&s.prob!=null&&s.prob<=5})}
  items.push({i:'💨',v:fnum(s.gust),l:lvl('gust'),t:'ráfagas',u:' km/h'});
  if(lvl('heat'))items.push({i:'🔥',v:fnum(s.heat)+'°',l:lvl('heat'),t:'calor'});
  if(lvl('cold'))items.push({i:'❄️',v:fnum(s.cold)+'°',l:lvl('cold'),t:'frío'});
@@ -1334,7 +1349,7 @@ function freeSpot(pt,w,h,taken,size){
   .find(b=>b.x>=2&&b.y>=2&&b.x+b.w<=size.x-2&&b.y+b.h<=size.y-2&&!taken.some(q=>b.x<q.x+q.w&&b.x+b.w>q.x&&b.y<q.y+q.h&&b.y+b.h>q.y))||null;
 }
 function glanceIcon(g,name,cls,pt,box){
- const card=box?`<div class="qc ${g.st} ${cls}${box.slim?' slim':''}" style="left:${Math.round(box.x-pt.x)}px;top:${Math.round(box.y-pt.y)}px;width:${box.w}px">${box.slim?'':`<em>${esc(name)}</em>`}<div>${g.items.map(x=>`<span class="${x.l}">${x.i}${x.v}</span>`).join('')}</div></div>`:'';
+ const card=box?`<div class="qc ${g.st} ${cls}${box.slim?' slim':''}" style="left:${Math.round(box.x-pt.x)}px;top:${Math.round(box.y-pt.y)}px;width:${box.w}px">${box.slim?'':`<em>${esc(name)}</em>`}<div>${g.items.filter(x=>!x.q).map(x=>`<span class="${x.l}">${x.i}${x.v}</span>`).join('')}</div></div>`:'';
  return L.divIcon({className:'',iconSize:[0,0],html:`<div class="qk ${cls}"><span class="qd">${dot(g.st)}</span>${card}</div>`});
 }
 function renderGlanceBtn(g){
@@ -1345,7 +1360,7 @@ function renderGlanceBtn(g){
 }
 function drawMapLayers(an){
  zoneLayer.clearLayers();placeLayer.clearLayers();
- S.zonas.forEach(z=>{if(drawing&&drawing.id===z.id)return;L.polygon(z.puntos,{color:z.color,weight:3,fillColor:z.color,fillOpacity:z.activa?.14:.03,dashArray:z.activa?null:'6 7',interactive:!drawing}).addTo(zoneLayer).bindTooltip(esc(z.nombre),{sticky:true})});
+ S.zonas.forEach(z=>{if(drawing&&drawing.id===z.id)return;L.polygon(z.puntos,{color:z.color,weight:3,fillColor:z.color,fillOpacity:z.activa?.14:.03,dashArray:z.activa?null:'6 7',interactive:!drawing}).addTo(zoneLayer).bindTooltip(esc(z.nombre),{sticky:true}).on('click',e=>zonePopup(z,e.latlng))});
  const boxes=[],isTop=p=>!!(an&&an.top&&an.top.p.id===p.id),list=S.lugares.slice().sort((a,b)=>isTop(b)-isTop(a));
  /* zonas ocupadas: cada punto, el botón, el zoom y el resumen inferior */
  const size=map.getSize(),taken=[{x:0,y:0,w:170,h:48},{x:size.x-50,y:0,w:50,h:86},{x:0,y:size.y-78,w:size.x,h:78},
@@ -1360,7 +1375,7 @@ function drawMapLayers(an){
   let ic;
   if(S.vista3h&&g&&!drawing){
    /* primero con nombre; si no entra, solo los valores; si tampoco, queda el color */
-   const vw=g.items.reduce((a,x)=>a+textW(x.i+x.v)+8,6)+4,w=Math.ceil(Math.max(vw,Math.min(textW(p.nombre)+16,112),64));
+   const vw=g.items.filter(x=>!x.q).reduce((a,x)=>a+textW(x.i+x.v)+8,6)+4,w=Math.ceil(Math.max(vw,Math.min(textW(p.nombre)+16,112),64));
    let box=freeSpot(pt,w,38,taken,size);
    if(!box){box=freeSpot(pt,Math.ceil(vw),23,taken,size);if(box)box.slim=true}
    if(box)taken.push(box);ic=glanceIcon(g,p.nombre,cls,pt,box);
@@ -1583,6 +1598,13 @@ function renderCover(){
  <div class="card"><h2>Mis localidades (${S.lugares.length})</h2>${l||'<div class="empty">Sin localidades.</div>'}<button style="width:100%;margin-top:10px" data-act="addPlace">＋ Agregar localidad</button></div>
  <div class="g2"><button class="sec" data-act="saveCfg">💾 Guardar zona</button><button class="danger" data-act="clearAll">Limpiar mapa</button></div><p class="sub" style="margin-top:8px">Los cambios se guardan solos en este dispositivo.</p>`;
 }
+function zonePopup(z,ll){
+ if(drawing||picking)return;
+ const n=S.lugares.filter(p=>inPoly(p.lat,p.lon,z.puntos)).length,b=(op,t,c)=>`<button type="button" class="mini ${c||'sec'}" data-act="zone" data-op="${op}" data-id="${z.id}">${t}</button>`;
+ L.popup().setLatLng(ll).setContent(`<b>${esc(z.nombre)}</b><br><small>${n} localidad(es) dentro${z.activa?'':' · pausada'}</small><div style="display:flex;gap:6px;margin-top:8px">${b('editar','✏️ Editar')}${b('borrar','🗑 Eliminar','danger')}</div>`).openOn(map);
+}
+function toastUndo(msg){const t=$('toast');t.innerHTML=esc(msg)+' <button type="button" class="mini" data-act="undoZone" style="margin-left:8px">Deshacer</button>';t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,8000)}
+function undoZone(){const b=store.json(KEY_PREV,null);$('toast').hidden=true;if(!b||!b.data)return;S=sanitize(b.data);save();renderAll();if(view==='ajustes')renderSettings();toast('Zona restaurada')}
 async function zoneMenu(id){
  const z=S.zonas.find(z=>z.id===id);if(!z)return;if(sheetDone)closeSheet(null);
  const b=(a,t,c='sec')=>`<button type="button" class="${c}" style="width:100%;margin-top:8px" data-act="zone" data-op="${a}" data-id="${z.id}">${t}</button>`;
@@ -1590,12 +1612,12 @@ async function zoneMenu(id){
  $('sheet').hidden=false;
 }
 async function zoneOp(op,id){
- const z=S.zonas.find(z=>z.id===id);closeSheet(null);if(!z)return;
+ const z=S.zonas.find(z=>z.id===id);closeSheet(null);map.closePopup();if(!z)return;
  if(op==='ver'){map.fitBounds(z.puntos,{padding:[40,40]});scrollTo(0,0)}
  if(op==='editar')startDraw(z);
  if(op==='nombre'){const n=await ask({title:'Nombre de la zona',input:z.nombre,ok:'Guardar'});if(n&&n.trim()){z.nombre=n.trim().slice(0,50);save();renderAll()}}
  if(op==='pausa'){z.activa=!z.activa;save();renderAll()}
- if(op==='borrar'&&await ask({title:'Eliminar zona',html:'Se elimina el límite de <b>'+esc(z.nombre)+'</b>. Las localidades se conservan.',ok:'Eliminar',danger:true})){keepPrevious();S.zonas=S.zonas.filter(x=>x.id!==id);save();renderAll()}
+ if(op==='borrar'&&await ask({title:'Eliminar zona',html:'Se elimina el límite de <b>'+esc(z.nombre)+'</b>. Las localidades se conservan.',ok:'Eliminar',danger:true})){keepPrevious();S.zonas=S.zonas.filter(x=>x.id!==id);save();renderAll();if(view==='ajustes')renderSettings();toastUndo('Zona eliminada')}
 }
 function share(kind){
  if(!lastAdvice){toast('Primero necesito un pronóstico');return}
@@ -1724,6 +1746,10 @@ function fillSelects(){
  $$('select[data-set=duracion]').forEach(s=>s.innerHTML=opts([2,3,4,5].map(n=>[n,n+' horas']),S.duracion));
  $$('select[data-set=fin]').forEach(s=>s.innerHTML=opts(times(720,1380),hm(jornada().e)));
 }
+function tarjetaZonas(){
+ const l=S.zonas.map(z=>`<div class="item"><span class="swatch" style="background:${z.color}"></span><div class="grow"><b>${esc(z.nombre)}</b><small>${S.lugares.filter(p=>inPoly(p.lat,p.lon,z.puntos)).length} localidad(es)${z.activa?'':' · pausada'}</small></div><button class="mini sec" data-act="zone" data-op="ver" data-id="${z.id}" aria-label="Ver ${esc(z.nombre)} en el mapa">🗺️</button><button class="mini danger" data-act="zone" data-op="borrar" data-id="${z.id}" aria-label="Eliminar ${esc(z.nombre)}">🗑</button></div>`).join('');
+ return `<div class="card"><h2>🗺️ Mis zonas (${S.zonas.length})</h2>${l||'<div class="empty">Todavía no dibujaste zonas.</div>'}<p class="sub" style="margin-top:8px">Al eliminar una zona, las localidades se conservan y podés deshacerlo.</p></div>`;
+}
 function renderSettings(){
  const bks=store.json(KEY_BK,[]),errs=store.json(KEY_ERR,[]),standalone=matchMedia('(display-mode: standalone)').matches;
  const LBL={heatY:['Calor °C · amarillo','°',1],heatR:['Calor °C · rojo','°',1],coldY:['Frío °C o menos · amarillo','°',1],coldR:['Frío °C o menos · rojo','°',1],uvY:['Índice UV · amarillo','',1],uvR:['Índice UV · rojo','',1],
@@ -1736,6 +1762,7 @@ function renderSettings(){
   <details ${S.perfil==='propio'?'open':''}><summary>Ver y ajustar valores</summary>${Object.entries(LBL).map(([k,[t,u,s]])=>`<div class="stepper"><span>${t}</span><button class="sec" data-act="step" data-k="${k}" data-s="${-s}" aria-label="Bajar ${t}">−</button><output>${String(S.limites[k]).replace('.',',')}${u}</output><button class="sec" data-act="step" data-k="${k}" data-s="${s}" aria-label="Subir ${t}">+</button></div>`).join('')}</details></div>
  <div class="card"><h2>🎨 Apariencia</h2><div class="seg" style="margin:0">${[['auto','Automático'],['light','Claro ☀️'],['dark','Oscuro 🌙']].map(([v,t])=>`<button data-act="setTheme" data-v="${v}" class="${S.tema===v?'on':''}">${t}</button>`).join('')}</div></div>
  <div class="card"><h2>📲 App en el celular</h2>${standalone?'<p class="sub">✓ Ya la estás usando instalada.</p>':'<button style="width:100%" data-act="install">Instalar app</button><p class="sub" style="margin:8px 0 0">Si no aparece el aviso: en Chrome tocá ⋮ y elegí “Instalar app” o “Agregar a pantalla principal”.</p>'}<a class="btn" style="margin-top:8px" href="ayuda/index.html">📖 Instructivo</a></div>
+ ${tarjetaZonas()}
  <div class="card"><h2>💾 Copia de seguridad</h2><div class="g2"><button data-act="download">Descargar</button><button class="sec" data-act="restore">Restaurar archivo</button></div>
   ${bks.length?`<label class="f" style="margin-top:9px">Copias automáticas (últimos 7 días de uso)<select id="bkSel">${bks.map((b,i)=>`<option value="${i}">${esc(b.fecha.split('-').reverse().join('/'))} · ${(b.data.lugares||[]).length} localidades · ${(b.data.zonas||[]).length} zonas</option>`).join('')}</select></label><button class="sec" style="width:100%;margin-top:7px" data-act="restoreAuto">Volver a esa copia</button>`:''}
   ${store.get(KEY_PREV)?'<button class="sec" style="width:100%;margin-top:7px" data-act="undoLast">↶ Deshacer el último borrado o restauración</button>':''}</div>
@@ -1804,6 +1831,48 @@ const byId=id=>S.lugares.find(p=>p.id===id);
 const LIC=DATOS.licencia||{};
 const LIC_ON=!!(LIC.firebase&&LIC.firebase.apiKey&&LIC.firebase.projectId);
 const KEY_LIC='climaInstaladores.cuenta', DIA=86400000, GRACIA=7*DIA;
+/* ---- Copia en la nube: datos/{uid} = {json, ts, v}. Nunca se borra: ante una diferencia elige la persona. ---- */
+function refrescarAjustes(){const f=document.activeElement;if(view==='ajustes'&&!(f&&f.tagName==='INPUT'))renderSettings()}
+async function empujar(){
+ if(!LIC_ON||!fbDb||!fbAuth||!fbAuth.currentUser||!syncUid||fbAuth.currentUser.uid!==syncUid||syncBusy)return;
+ syncBusy=true;
+ try{
+  const json=JSON.stringify(S);if(json.length>400000)throw Error('datos demasiado grandes');
+  const ref=fbDb.collection('datos').doc(syncUid);
+  await conTiempo(ref.set({json,ts:firebase.firestore.FieldValue.serverTimestamp(),v:2}),15000);
+  const d=(await conTiempo(ref.get(),15000)).data();
+  guardaSync({uid:syncUid,ts:d&&d.ts?d.ts.toMillis():Date.now(),sucio:JSON.stringify(S)!==json});
+ }catch(e){logError('sync',e)}
+ finally{syncBusy=false}
+ const s=leerSync();if(s&&s.sucio){clearTimeout(syncT);syncT=setTimeout(empujar,30000)}
+ refrescarAjustes();
+}
+function aplicarNube(n,ts,uid,guardarLocal){
+ syncApplying=true;
+ try{if(guardarLocal)keepPrevious();S=n;save();guardaSync({uid,ts,sucio:false});applyTheme();selDate=null;renderAll();refrescarAjustes();fitAll();refresh()}
+ finally{syncApplying=false}
+}
+async function sincInicial(uid){
+ syncUid=uid;
+ try{
+  const snap=await conTiempo(fbDb.collection('datos').doc(uid).get(),15000);
+  const loc=leerSync(),mismo=!!loc&&loc.uid===uid,tiene=!!(S.lugares.length||S.zonas.length||S.negocio);
+  if(!snap.exists){if(tiene)await empujar();else guardaSync({uid,ts:0,sucio:false});refrescarAjustes();return}
+  const d=snap.data(),ts=d.ts?d.ts.toMillis():0;let n=null;
+  try{n=sanitize(JSON.parse(d.json))}catch(e){}
+  if(!n){if(tiene)await empujar();return}
+  if(JSON.stringify(n)===JSON.stringify(S)){guardaSync({uid,ts,sucio:false});refrescarAjustes();return}
+  if(!tiene){aplicarNube(n,ts,uid,false);toast('Recuperamos tus localidades y zonas');return}
+  const localCambio=!mismo||loc.sucio,nubeCambio=!mismo||ts>loc.ts;
+  if(!localCambio){aplicarNube(n,ts,uid,true);toast('Datos actualizados desde tu cuenta');return}
+  if(!nubeCambio){await empujar();return}
+  if(!$('gate').hidden)return; // con la pantalla de cuenta abierta no se pregunta
+  const usarNube=await ask({title:'Tus datos en la cuenta',html:`Tu cuenta ya tiene <b>${n.lugares.length}</b> localidades y <b>${n.zonas.length}</b> zonas guardadas; este equipo tiene <b>${S.lugares.length}</b> y <b>${S.zonas.length}</b>. ¿Cuáles querés usar? Los otros quedan guardados: los recuperás en Ajustes → Deshacer.`,ok:'Usar los de mi cuenta',cancel:'Usar los de este equipo'});
+  if(usarNube)aplicarNube(n,ts,uid,true);
+  else{store.set(KEY_PREV,JSON.stringify({fecha:new Date().toISOString(),data:n}));await empujar()}
+ }catch(e){logError('sync',e)}
+}
+addEventListener('online',()=>{const s=leerSync();if(s&&s.sucio)empujar()});
 let fbAuth=null,fbDb=null,cuenta=null,licError='',sesionLista=false,errEnviados=0,licSeq=0,licPintado='',enCurso=null;
 
 function estadoCuenta(){
@@ -1841,7 +1910,7 @@ function iniciarLicencia(){
 }
 function alCambiarSesion(u){
  sesionLista=true;
- if(!u){licSeq++;enCurso=null;cuenta=null;try{localStorage.removeItem(KEY_LIC)}catch(e){}cerrarAdmin();pintarLicencia();return}
+ if(!u){licSeq++;enCurso=null;cuenta=null;syncUid=null;clearTimeout(syncT);try{localStorage.removeItem(KEY_LIC)}catch(e){}cerrarAdmin();pintarLicencia();return}
  if(cuenta&&cuenta.uid!==u.uid)cuenta=null;
  verificarCuenta(u);
 }
@@ -1866,6 +1935,7 @@ async function verificarCuenta(u){
   if(seq!==licSeq)return;
   cuenta={uid:u.uid,email:base.email,hasta:d.demoHasta===null?null:d.demoHasta.toMillis(),admin,visto:Date.now()};
   store.set(KEY_LIC,JSON.stringify(cuenta));
+  setTimeout(()=>sincInicial(u.uid),0);
  }catch(e){if(seq!==licSeq)return;licError=e.code||e.message;logError('cuenta',e)}
  finally{if(seq===licSeq)enCurso=null}
  pintarLicencia();
@@ -1908,10 +1978,15 @@ async function ingresarGoogle(){
 async function cerrarSesion(){
  try{if(fbAuth)await fbAuth.signOut();else{cuenta=null;localStorage.removeItem(KEY_LIC);pintarLicencia()}}catch(e){toast('No se pudo cerrar sesión')}
 }
+function syncTxt(){
+ const s=leerSync();if(!s||s.uid!==cuenta.uid)return '☁️ Guardando tus datos en la cuenta…';
+ if(s.sucio)return '☁️ Cambios pendientes de guardar en la cuenta';
+ return '☁️ Datos guardados en tu cuenta'+(s.ts?' · '+new Date(s.ts).toLocaleString('es-AR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'');
+}
 function tarjetaCuenta(){
  if(!LIC_ON||!cuenta)return '';
  const st=estadoCuenta(),txt=cuenta.admin?'Administrador':st.e==='cliente'?'✓ Cuenta activada':st.e==='demo'?`Prueba gratis: ${st.dias} día(s) restantes`:'Pendiente de verificación';
- return `<div class="card"><h2>👤 Mi cuenta</h2><p class="sub">${esc(cuenta.email)}<br><b>${txt}</b><br><span style="overflow-wrap:anywhere">ID: ${esc(cuenta.uid)}</span></p><div style="display:grid;gap:8px">${st.e==='demo'?`<a class="btn" href="${esc(waActivar())}" target="_blank" rel="noopener">Activar mi cuenta</a>`:''}<button class="sec" data-act="copiarId">Copiar ID de cuenta</button><button class="sec" data-act="revisar">Comprobar mi cuenta</button><button class="sec" data-act="salir">Cerrar sesión</button></div></div>`;
+ return `<div class="card"><h2>👤 Mi cuenta</h2><p class="sub">${esc(cuenta.email)}<br><b>${txt}</b><br>${syncTxt()}<br><span style="overflow-wrap:anywhere">ID: ${esc(cuenta.uid)}</span></p><div style="display:grid;gap:8px">${st.e==='demo'?`<a class="btn" href="${esc(waActivar())}" target="_blank" rel="noopener">Activar mi cuenta</a>`:''}<button class="sec" data-act="copiarId">Copiar ID de cuenta</button><button class="sec" data-act="revisar">Comprobar mi cuenta</button><button class="sec" data-act="salir">Cerrar sesión</button></div></div>`;
 }
 function enviarError(donde,err){
  if(!fbDb||!fbAuth||!fbAuth.currentUser||errEnviados>=5)return;errEnviados++;
@@ -2003,7 +2078,7 @@ const ACT={
  dismiss:()=>{sessionDismiss=true;renderStatus()},
  download,restore:()=>$('restoreFile').click(),
  restoreAuto:()=>{const b=store.json(KEY_BK,[])[+$('bkSel').value];if(b)applyBackup(b.data)},
- undoLast:()=>{const b=store.json(KEY_PREV,null);if(b&&b.data)applyBackup(b.data)},
+ undoZone,undoLast:()=>{const b=store.json(KEY_PREV,null);if(b&&b.data)applyBackup(b.data)},
  demoOn,demoOff,
  copyDiag:()=>copy(JSON.stringify({version:CONFIG.version,fecha:new Date().toISOString(),navegador:navigator.userAgent,online:navigator.onLine,localidades:S.lugares.length,zonas:S.zonas.length,errores:store.json(KEY_ERR,[])},null,1))
 };
