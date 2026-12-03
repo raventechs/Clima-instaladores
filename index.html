@@ -2,7 +2,10 @@
 <!--
 =====================================================================
  CLIMA PARA INSTALADORES · RavenTechs
- Versión: 2.5.0 (beta) · Fecha: 02/12/2026
+ Versión: 2.5.1 (beta) · Fecha: 02/12/2026
+
+ CAMBIOS 2.5.1
+  - Localidades: botón 🗑 Quitar en el detalle del mapa (con Deshacer) y lista en Ajustes → Mis localidades
 
  CAMBIOS 2.5.0
   - Vista rápida: la lluvia no se muestra con 5 % o menos (aparece al pasar de 5 %)
@@ -994,7 +997,7 @@ footer{font-size:11.5px;color:var(--muted);text-align:center;padding:6px 8px 4px
 <script type="application/json" id="appConfig">
 {
  "config": {
-  "version": "2.5.0",
+  "version": "2.5.1",
   "apiClima": "https://api.open-meteo.com/v1/forecast",
   "apiGeo": "https://geocoding-api.open-meteo.com/v1/search",
   "mapaUrl": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
@@ -1383,7 +1386,7 @@ function drawMapLayers(an){
   const m=L.marker([p.lat,p.lon],{icon:ic,zIndexOffset:top?1000:0,keyboard:true,title:p.nombre}).addTo(placeLayer);
   m.on('click',()=>{if(drawing){addVertex([p.lat,p.lon]);return}
    const w=r.win,txt=S.tarea==='int'?'Interior · traslado '+ST[st].t.toLowerCase():ST[st].t+(w&&(st==='g'||st==='y')?' '+hm(w.s)+'–'+hm(w.end):'');
-   m.unbindPopup().bindPopup(`<b>${esc(p.nombre)}</b><br>${esc(txt)}${g?`<br><small>${esc(g.period)} (${ST[g.st].t.toLowerCase()}): ${g.items.map(x=>x.i+' '+x.t+' '+x.v+(x.u||'')).join(' · ')}</small>`:''}<br><small>${esc(r.cov.txt)}</small><br><button class="mini" data-act="goChart" data-id="${p.id}" style="margin-top:6px">Ver gráficos</button>`).openPopup()});
+   m.unbindPopup().bindPopup(`<b>${esc(p.nombre)}</b><br>${esc(txt)}${g?`<br><small>${esc(g.period)} (${ST[g.st].t.toLowerCase()}): ${g.items.map(x=>x.i+' '+x.t+' '+x.v+(x.u||'')).join(' · ')}</small>`:''}<br><small>${esc(r.cov.txt)}</small><br><div style="display:flex;gap:6px;margin-top:6px"><button class="mini" data-act="goChart" data-id="${p.id}">Ver gráficos</button><button class="mini danger" data-act="quickDel" data-id="${p.id}">🗑 Quitar</button></div>`).openPopup()});
  });
  renderGlanceBtn(first);
 }
@@ -1604,7 +1607,7 @@ function zonePopup(z,ll){
  L.popup().setLatLng(ll).setContent(`<b>${esc(z.nombre)}</b><br><small>${n} localidad(es) dentro${z.activa?'':' · pausada'}</small><div style="display:flex;gap:6px;margin-top:8px">${b('editar','✏️ Editar')}${b('borrar','🗑 Eliminar','danger')}</div>`).openOn(map);
 }
 function toastUndo(msg){const t=$('toast');t.innerHTML=esc(msg)+' <button type="button" class="mini" data-act="undoZone" style="margin-left:8px">Deshacer</button>';t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,8000)}
-function undoZone(){const b=store.json(KEY_PREV,null);$('toast').hidden=true;if(!b||!b.data)return;S=sanitize(b.data);save();renderAll();if(view==='ajustes')renderSettings();toast('Zona restaurada')}
+function undoZone(){const b=store.json(KEY_PREV,null);$('toast').hidden=true;if(!b||!b.data)return;S=sanitize(b.data);save();renderAll();if(view==='ajustes')renderSettings();toast('Restaurado')}
 async function zoneMenu(id){
  const z=S.zonas.find(z=>z.id===id);if(!z)return;if(sheetDone)closeSheet(null);
  const b=(a,t,c='sec')=>`<button type="button" class="${c}" style="width:100%;margin-top:8px" data-act="zone" data-op="${a}" data-id="${z.id}">${t}</button>`;
@@ -1746,6 +1749,10 @@ function fillSelects(){
  $$('select[data-set=duracion]').forEach(s=>s.innerHTML=opts([2,3,4,5].map(n=>[n,n+' horas']),S.duracion));
  $$('select[data-set=fin]').forEach(s=>s.innerHTML=opts(times(720,1380),hm(jornada().e)));
 }
+function tarjetaLugares(){
+ const l=S.lugares.map(p=>`<div class="item"><div class="grow"><b>${esc(p.nombre)}</b></div><button class="mini danger" data-act="quickDel" data-id="${p.id}" aria-label="Quitar ${esc(p.nombre)}">🗑</button></div>`).join('');
+ return `<div class="card"><h2>📍 Mis localidades (${S.lugares.length})</h2>${l||'<div class="empty">Sin localidades.</div>'}<p class="sub" style="margin-top:8px">Al quitar una localidad podés deshacerlo.</p></div>`;
+}
 function tarjetaZonas(){
  const l=S.zonas.map(z=>`<div class="item"><span class="swatch" style="background:${z.color}"></span><div class="grow"><b>${esc(z.nombre)}</b><small>${S.lugares.filter(p=>inPoly(p.lat,p.lon,z.puntos)).length} localidad(es)${z.activa?'':' · pausada'}</small></div><button class="mini sec" data-act="zone" data-op="ver" data-id="${z.id}" aria-label="Ver ${esc(z.nombre)} en el mapa">🗺️</button><button class="mini danger" data-act="zone" data-op="borrar" data-id="${z.id}" aria-label="Eliminar ${esc(z.nombre)}">🗑</button></div>`).join('');
  return `<div class="card"><h2>🗺️ Mis zonas (${S.zonas.length})</h2>${l||'<div class="empty">Todavía no dibujaste zonas.</div>'}<p class="sub" style="margin-top:8px">Al eliminar una zona, las localidades se conservan y podés deshacerlo.</p></div>`;
@@ -1763,6 +1770,7 @@ function renderSettings(){
  <div class="card"><h2>🎨 Apariencia</h2><div class="seg" style="margin:0">${[['auto','Automático'],['light','Claro ☀️'],['dark','Oscuro 🌙']].map(([v,t])=>`<button data-act="setTheme" data-v="${v}" class="${S.tema===v?'on':''}">${t}</button>`).join('')}</div></div>
  <div class="card"><h2>📲 App en el celular</h2>${standalone?'<p class="sub">✓ Ya la estás usando instalada.</p>':'<button style="width:100%" data-act="install">Instalar app</button><p class="sub" style="margin:8px 0 0">Si no aparece el aviso: en Chrome tocá ⋮ y elegí “Instalar app” o “Agregar a pantalla principal”.</p>'}<a class="btn" style="margin-top:8px" href="ayuda/index.html">📖 Instructivo</a></div>
  ${tarjetaZonas()}
+ ${tarjetaLugares()}
  <div class="card"><h2>💾 Copia de seguridad</h2><div class="g2"><button data-act="download">Descargar</button><button class="sec" data-act="restore">Restaurar archivo</button></div>
   ${bks.length?`<label class="f" style="margin-top:9px">Copias automáticas (últimos 7 días de uso)<select id="bkSel">${bks.map((b,i)=>`<option value="${i}">${esc(b.fecha.split('-').reverse().join('/'))} · ${(b.data.lugares||[]).length} localidades · ${(b.data.zonas||[]).length} zonas</option>`).join('')}</select></label><button class="sec" style="width:100%;margin-top:7px" data-act="restoreAuto">Volver a esa copia</button>`:''}
   ${store.get(KEY_PREV)?'<button class="sec" style="width:100%;margin-top:7px" data-act="undoLast">↶ Deshacer el último borrado o restauración</button>':''}</div>
@@ -2078,7 +2086,7 @@ const ACT={
  dismiss:()=>{sessionDismiss=true;renderStatus()},
  download,restore:()=>$('restoreFile').click(),
  restoreAuto:()=>{const b=store.json(KEY_BK,[])[+$('bkSel').value];if(b)applyBackup(b.data)},
- undoZone,undoLast:()=>{const b=store.json(KEY_PREV,null);if(b&&b.data)applyBackup(b.data)},
+ undoZone,quickDel:b=>{const p=byId(b.dataset.id);if(!p)return;map.closePopup();keepPrevious();S.lugares=S.lugares.filter(x=>x.id!==p.id);save();renderAll();if(view==='ajustes')renderSettings();toastUndo('Quitaste '+p.nombre)},undoLast:()=>{const b=store.json(KEY_PREV,null);if(b&&b.data)applyBackup(b.data)},
  demoOn,demoOff,
  copyDiag:()=>copy(JSON.stringify({version:CONFIG.version,fecha:new Date().toISOString(),navegador:navigator.userAgent,online:navigator.onLine,localidades:S.lugares.length,zonas:S.zonas.length,errores:store.json(KEY_ERR,[])},null,1))
 };
