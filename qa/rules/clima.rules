@@ -1,9 +1,10 @@
-// Clima para Instaladores: reglas de Firestore (v2.5.0, 02/12/2026: suma la copia en la nube y el aviso del día anterior)
+// Clima para Instaladores: reglas de Firestore (v3.0.0, 07/12/2026: el aviso guarda el nombre del negocio)
 // Pegar COMPLETO en Firebase > Firestore Database > Reglas > Publicar.
 // SOLO para el proyecto de Firebase propio de esta app: estas reglas reemplazan a las que haya.
 // Todo cerrado por defecto. Cada persona ve solo su cuenta. Nadie, salvo el administrador,
 // puede cambiar la fecha de la prueba (demoHasta) ni borrar su cuenta para reiniciarla.
 // Administrador: quien tenga un documento en la colección admins con su ID de cuenta.
+// La colección avisosEnvios (control de envíos del servidor) no tiene regla: queda cerrada para todos.
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -59,16 +60,17 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // Aviso del día anterior: cada persona guarda y lee solo el suyo.
+    // Aviso de la noche anterior: cada persona guarda y lee solo el suyo.
     // El servidor de avisos usa la clave de servicio y no depende de estas reglas.
     function avisoValido(d) {
       return d.keys().hasOnly(['activo', 'hora', 'dias', 'lugares', 'tarea', 'perfil', 'limites',
-                               'llegada', 'duracion', 'fin', 'tokens', 'ts'])
+                               'llegada', 'duracion', 'fin', 'tokens', 'ts', 'negocio'])
         && d.activo is bool
         && d.hora is string && d.hora.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$')
         && d.get('dias', []) is list && d.get('dias', []).size() <= 7
         && d.get('lugares', []) is list && d.get('lugares', []).size() <= 20
-        && d.get('tokens', []) is list && d.get('tokens', []).size() <= 10;
+        && d.get('tokens', []) is list && d.get('tokens', []).size() <= 10
+        && d.get('negocio', '') is string && d.get('negocio', '').size() <= 50;
     }
     match /avisos/{uid} {
       allow get, delete: if signedIn() && request.auth.uid == uid;

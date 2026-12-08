@@ -2,7 +2,16 @@
 <!--
 =====================================================================
  CLIMA PARA INSTALADORES · RavenTechs
- Versión: 2.5.3 (beta) · Fecha: 03/12/2026
+ Versión: 3.0.0 (beta) · Fecha: 07/12/2026
+
+ CAMBIOS 3.0.0
+  - Aviso de la noche anterior: notificación al celular con el resumen de mañana (hora y días a elección).
+    Lo envía un servidor de GitHub Actions con el MISMO semáforo de la app (scripts/aviso.js)
+  - Asistente inicial de 3 pasos: negocio y tipo de trabajo, jornada y aviso
+  - Ajustes → tarjeta "Aviso de la noche anterior" (activar, hora, días, probar en este celular)
+  - Contacto de ventas cargado (WhatsApp de RavenTechs)
+  - Textos de privacidad corregidos: con cuenta, la configuración se guarda también en la nube
+  - No toca ni borra localidades, zonas ni cuentas. Las cuentas con datos no ven el asistente
 
  CAMBIOS 2.5.3
   - Etiqueta del mapa: solo muestra lo que pasa el límite amarillo o rojo; si todo está en verde, nombre y ✓
@@ -64,7 +73,7 @@
 
  PENDIENTE
   - Licencia comercial de Open-Meteo antes de vender (ver LEEME)
-  - Cargar licencia.firebase y licencia.waVentas en appConfig y publicar las reglas
+  - Cargar licencia.firebase y licencia.aviso.vapid en appConfig, publicar las reglas y el secreto del servidor de avisos
   - Proveedor de mapas con acuerdo comercial si crece el uso
 =====================================================================
 -->
@@ -889,6 +898,7 @@ footer{font-size:11.5px;color:var(--muted);text-align:center;padding:6px 8px 4px
 .gatebox svg{width:84px;height:84px;margin:auto}.gatebox h2{margin:0;font-size:21px}.gatebox p{margin:0;color:var(--muted)}
 .gatebox a.btn{background:#12723f;color:#fff;border-color:transparent}
 .gatebox .err{color:var(--r);background:var(--r-bg);border-radius:10px;padding:9px;font-size:13px}
+.card .err{color:var(--r);background:var(--r-bg);border-radius:10px;padding:9px;font-size:13px;margin:8px 0}
 .admbox{max-width:560px;margin:auto}.admbox .card b{overflow-wrap:anywhere}.admrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 #licBanner{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--y-bg);color:var(--y);border:1px solid var(--y);border-radius:12px;padding:8px 12px;margin-bottom:10px;font-weight:700}
 #licBanner.urg{background:var(--r-bg);color:var(--r);border-color:var(--r);animation:titila 1.2s ease-in-out infinite alternate}@keyframes titila{to{opacity:.6}}
@@ -1003,7 +1013,7 @@ footer{font-size:11.5px;color:var(--muted);text-align:center;padding:6px 8px 4px
 <script type="application/json" id="appConfig">
 {
  "config": {
-  "version": "2.5.3",
+  "version": "3.0.0",
   "apiClima": "https://api.open-meteo.com/v1/forecast",
   "apiGeo": "https://geocoding-api.open-meteo.com/v1/search",
   "mapaUrl": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
@@ -1015,9 +1025,12 @@ footer{font-size:11.5px;color:var(--muted);text-align:center;padding:6px 8px 4px
  },
  "licencia": {
   "diasPrueba": 14,
-  "waVentas": "",
+  "waVentas": "5491136547592",
   "firebaseVersion": "10.12.2",
   "firebase": null
+ },
+ "aviso": {
+  "vapid": ""
  },
  "perfiles": {
   "normal": {"probY":30,"probR":65,"mmY":0.1,"mmR":1,"gustY":40,"gustR":55,"heatY":28,"heatR":32,"coldY":8,"coldR":2,"uvY":6,"uvR":8},
@@ -1065,7 +1078,7 @@ addEventListener('unhandledrejection',e=>logError('promesa',e.reason));
 function toast(msg,ms=2800){const t=$('toast');t.textContent=msg;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,ms)}
 
 /* ============ ESTADO Y GUARDADO ============ */
-const defaults=()=>({v:2,negocio:'',instalador:'',llegada:'08:30',duracion:3,fin:'18:00',tarea:'sol',vista3h:true,perfil:'normal',limites:{...PRESETS.normal},tema:'auto',zonas:[],lugares:[],filtro:'all',recientes:[]});
+const defaults=()=>({v:2,negocio:'',instalador:'',llegada:'08:30',duracion:3,fin:'18:00',tarea:'sol',vista3h:true,perfil:'normal',limites:{...PRESETS.normal},tema:'auto',zonas:[],lugares:[],filtro:'all',recientes:[],asist:false,aviso:{on:false,hora:'21:00',dias:[1,2,3,4,5]}});
 const okCoord=(la,lo)=>isNum(la)&&isNum(lo)&&Math.abs(la)<=90&&Math.abs(lo)<=180;
 const str=(s,n=80)=>typeof s==='string'?s.slice(0,n):'';
 const okId=i=>typeof i==='string'&&/^[a-z0-9_-]{1,40}$/i.test(i);
@@ -1084,6 +1097,11 @@ function sanitize(src){
  if(PRESETS[s.perfil])s.limites={...PRESETS[s.perfil]};
  else if(src.limites)for(const k in s.limites)if(isNum(src.limites[k])&&src.limites[k]>=-30&&src.limites[k]<=200)s.limites[k]=src.limites[k];
  if(['auto','dark','light'].includes(src.tema))s.tema=src.tema;
+ /* asistente: quien ya tenía datos no lo ve. Aviso: hora entre 17:00 y 23:30, días 0 (dom) a 6 (sáb) */
+ s.asist=src.asist===true||(src.asist===undefined&&!!((Array.isArray(src.lugares)&&src.lugares.length)||src.negocio));
+ if(src.aviso&&typeof src.aviso==='object'){const a=src.aviso;s.aviso.on=a.on===true;
+  if(typeof a.hora==='string'&&/^(1[7-9]|2[0-3]):[0-5]\d$/.test(a.hora))s.aviso.hora=a.hora;
+  if(Array.isArray(a.dias))s.aviso.dias=[...new Set(a.dias.map(Number).filter(n=>Number.isInteger(n)&&n>=0&&n<=6))].sort()}
  s.lugares=(Array.isArray(src.lugares)?src.lugares:[]).map(cleanPlace).filter(Boolean).slice(0,CONFIG.maxLugares);
  s.zonas=(Array.isArray(src.zonas)?src.zonas:[]).map((z,i)=>{if(!z||!Array.isArray(z.puntos))return null;
   const puntos=z.puntos.filter(p=>Array.isArray(p)&&okCoord(Number(p[0]),Number(p[1]))).map(p=>[Number(p[0]),Number(p[1])]).slice(0,300);
@@ -1107,7 +1125,7 @@ function loadState(){
 }
 let S=loadState();
 let syncT=null,syncUid=null,syncBusy=false,syncApplying=false;
-function save(){if(!store.set(KEY,JSON.stringify(S)))toast('No se pudo guardar en este dispositivo (almacenamiento bloqueado o lleno)',5000);else{autoBackup();marcarSucio()}}
+function save(){if(!store.set(KEY,JSON.stringify(S)))toast('No se pudo guardar en este dispositivo (almacenamiento bloqueado o lleno)',5000);else{autoBackup();marcarSucio();try{avisoSucio()}catch(e){}}}
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 function autoBackup(){
  if(!S.lugares.length&&!S.zonas.length&&!S.negocio)return;
@@ -1771,8 +1789,8 @@ function renderSettings(){
  const bks=store.json(KEY_BK,[]),errs=store.json(KEY_ERR,[]),standalone=matchMedia('(display-mode: standalone)').matches;
  const LBL={heatY:['Calor °C · amarillo','°',1],heatR:['Calor °C · rojo','°',1],coldY:['Frío °C o menos · amarillo','°',1],coldR:['Frío °C o menos · rojo','°',1],uvY:['Índice UV · amarillo','',1],uvR:['Índice UV · rojo','',1],
   probY:['Prob. lluvia · amarillo','%',5],probR:['Prob. lluvia · rojo','%',5],mmY:['Lluvia mm/h · amarillo','',0.1],mmR:['Lluvia mm/h · rojo','',0.1],gustY:['Ráfagas km/h · amarillo','',5],gustR:['Ráfagas km/h · rojo','',5]};
- $('settings').innerHTML=tarjetaCuenta()+`
- <div class="card"><h2>🏷️ Mi negocio</h2><label class="f">Nombre del negocio<input data-text="negocio" maxlength="50" value="${esc(S.negocio)}" placeholder="Ej.: Seguridad del Oeste"></label><label class="f" style="margin-top:8px">Nombre del instalador<input data-text="instalador" maxlength="50" value="${esc(S.instalador)}" placeholder="Tu nombre"></label><p class="sub" style="margin:8px 0 0">Aparecen en el encabezado y en los mensajes. Se guardan solo en este dispositivo.</p></div>
+ $('settings').innerHTML=tarjetaCuenta()+tarjetaAviso()+`
+ <div class="card"><h2>🏷️ Mi negocio</h2><label class="f">Nombre del negocio<input data-text="negocio" maxlength="50" value="${esc(S.negocio)}" placeholder="Ej.: Seguridad del Oeste"></label><label class="f" style="margin-top:8px">Nombre del instalador<input data-text="instalador" maxlength="50" value="${esc(S.instalador)}" placeholder="Tu nombre"></label><p class="sub" style="margin:8px 0 0">Aparecen en el encabezado y en los mensajes. Se guardan en este dispositivo y, si ingresás con tu cuenta, también en ella.</p></div>
  <div class="card"><h2>🕗 Mi jornada</h2><div class="g3"><label class="f">Llegada<select data-set="llegada"></select></label><label class="f">Instalación<select data-set="duracion"></select></label><label class="f">Fin<select data-set="fin"></select></label></div></div>
  <div class="card"><h2>🚦 Límites del semáforo</h2><div class="seg">${[['normal','Normal'],['altura','Altura'],['propio','Propio']].map(([v,t])=>`<button data-act="profile" data-v="${v}" class="${S.perfil===v?'on':''}">${t}</button>`).join('')}</div>
   <p class="sub">“Altura” es más estricto con lluvia y ráfagas, pensado para escalera o techo. A pleno sol cuentan la sensación térmica y el UV; con sombra, el índice de calor; en interior, solo el traslado. Son criterios orientativos que podés ajustar; no son una norma de seguridad.</p>
@@ -1785,7 +1803,7 @@ function renderSettings(){
   ${bks.length?`<label class="f" style="margin-top:9px">Copias automáticas (últimos 7 días de uso)<select id="bkSel">${bks.map((b,i)=>`<option value="${i}">${esc(b.fecha.split('-').reverse().join('/'))} · ${(b.data.lugares||[]).length} localidades · ${(b.data.zonas||[]).length} zonas</option>`).join('')}</select></label><button class="sec" style="width:100%;margin-top:7px" data-act="restoreAuto">Volver a esa copia</button>`:''}
   ${store.get(KEY_PREV)?'<button class="sec" style="width:100%;margin-top:7px" data-act="undoLast">↶ Deshacer el último borrado o restauración</button>':''}</div>
  <div class="card"><h2>🧪 Modo Práctica</h2><p class="sub">Carga una zona y localidades de ejemplo para aprender. No toca tus datos.</p><div class="g2"><button data-act="demoOn">Cargar ejemplo</button><button class="sec" data-act="demoOff">Quitar ejemplo</button></div></div>
- <div class="card"><h2>ℹ️ Fuentes y privacidad</h2><p class="sub">Pronóstico: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (combina modelos de servicios meteorológicos nacionales; CC BY 4.0). Búsqueda de localidades: Open-Meteo / GeoNames. Mapa: OpenStreetMap.<br><br>Versión beta de prueba: usa el servicio gratuito de Open-Meteo, previsto para uso no comercial.<br><br>${LIC_ON?'Tus localidades y zonas quedan solo en este dispositivo. Para tu cuenta se guardan en Firebase (Google) tu nombre, correo, último ingreso y los errores de la app.':'Tus datos quedan en este dispositivo.'} Para consultar el clima y el mapa se envían coordenadas y búsquedas a esos servicios.</p><a class="btn" href="https://www.smn.gob.ar/alertas" target="_blank" rel="noopener">⚠️ Ver alertas oficiales del SMN</a></div>
+ <div class="card"><h2>ℹ️ Fuentes y privacidad</h2><p class="sub">Pronóstico: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (combina modelos de servicios meteorológicos nacionales; CC BY 4.0). Búsqueda de localidades: Open-Meteo / GeoNames. Mapa: OpenStreetMap.<br><br>Versión beta de prueba: usa el servicio gratuito de Open-Meteo, previsto para uso no comercial.<br><br>${LIC_ON?'Tus localidades, zonas y preferencias se guardan en este dispositivo y en tu cuenta (Firebase, de Google) para recuperarlas en otro equipo. Además se guardan tu nombre, correo, último ingreso y los errores de la app. Si activás el aviso de la noche, se guardan también la hora elegida y los datos de este celular para enviarte la notificación.':'Tus datos quedan en este dispositivo.'} Para consultar el clima y el mapa se envían coordenadas y búsquedas a esos servicios.</p><a class="btn" href="https://www.smn.gob.ar/alertas" target="_blank" rel="noopener">⚠️ Ver alertas oficiales del SMN</a></div>
  <div class="card"><h2>🛠️ Diagnóstico</h2><p class="sub">Versión ${CONFIG.version} · ${errs.length} error(es) registrados</p>${errs[0]?`<p class="sub">Último: ${esc(errs[0].d)} — ${esc(errs[0].m)}</p>`:''}<button class="sec" style="width:100%" data-act="copyDiag">Copiar informe</button></div>`;
  fillSelects();
 }
@@ -1930,7 +1948,7 @@ function alCambiarSesion(u){
  sesionLista=true;
  if(!u){licSeq++;enCurso=null;cuenta=null;syncUid=null;clearTimeout(syncT);try{localStorage.removeItem(KEY_LIC)}catch(e){}cerrarAdmin();pintarLicencia();return}
  if(cuenta&&cuenta.uid!==u.uid)cuenta=null;
- verificarCuenta(u);
+ verificarCuenta(u);setTimeout(avisoAlIngresar,8000);
 }
 async function verificarCuenta(u){
  if(enCurso===u.uid)return;enCurso=u.uid; // evita crear la cuenta dos veces
@@ -1981,6 +1999,7 @@ function pintarLicencia(){
  if(st.e==='demo'){ban.className=st.dias<=3?'urg':'';ban.innerHTML=`<span>Prueba gratis: ${st.dias===1?'queda 1 día':'quedan '+st.dias+' días'}</span><a class="btn mini" href="${esc(waActivar())}" target="_blank" rel="noopener">Activar</a>`}
  const f=document.activeElement;
  if(view==='ajustes'&&!(f&&f.tagName==='INPUT'))renderSettings();
+ if(!html)setTimeout(asistenteSiCorresponde,400);
 }
 function revisarCuenta(){
  if(!LIC_ON)return;
@@ -2009,6 +2028,125 @@ function tarjetaCuenta(){
 function enviarError(donde,err){
  if(!fbDb||!fbAuth||!fbAuth.currentUser||errEnviados>=5)return;errEnviados++;
  fbDb.collection('errores').add({app:'clima',v:CONFIG.version,msg:(donde+': '+String(err&&err.message||err)).slice(0,300),uid:fbAuth.currentUser.uid,ua:navigator.userAgent.slice(0,160),ts:firebase.firestore.FieldValue.serverTimestamp()}).catch(()=>{});
+}
+
+/* ============ AVISO DE LA NOCHE ANTERIOR ============
+   Notificación push con el resumen de mañana. El celular se registra en Firebase Cloud Messaging y
+   guarda su configuración en avisos/{uid}; un servidor de GitHub Actions (scripts/aviso.js) calcula el
+   mismo semáforo de esta app y manda el aviso. Solo funciona con cuenta activa y Chrome en Android. */
+const AV=DATOS.aviso||{};
+const KEY_TOK='climaInstaladores.avisoTok';          /* este celular ya registró su aviso (fecha) */
+const avisoPosible=()=>LIC_ON&&!!AV.vapid&&'Notification' in window&&'serviceWorker' in navigator&&'PushManager' in window;
+const avisoUsable=()=>{if(!avisoPosible()||!cuenta||!fbAuth||!fbAuth.currentUser)return false;const e=estadoCuenta().e;return e==='cliente'||e==='demo'};
+const DIAS_AV=[['L',1],['M',2],['X',3],['J',4],['V',5],['S',6],['D',0]];
+let avisoT=null,avisoBusy=false;
+async function tokenPush(){
+ await cargarFirebase();
+ const base='https://www.gstatic.com/firebasejs/'+LIC.firebaseVersion+'/firebase-';
+ if(!firebase.messaging)await cargarScript(base+'messaging-compat.js');
+ const reg=await navigator.serviceWorker.ready;
+ return await conTiempo(firebase.messaging().getToken({vapidKey:AV.vapid,serviceWorkerRegistration:reg}),20000);
+}
+async function guardarAviso(token){
+ const u=fbAuth&&fbAuth.currentUser;if(!u)throw Error('sin sesión');
+ const FV=firebase.firestore.FieldValue,lim={};
+ for(const k in S.limites)if(isNum(S.limites[k]))lim[k]=S.limites[k];
+ const d={activo:!!S.aviso.on,hora:S.aviso.hora,dias:S.aviso.dias.slice(0,7),
+  lugares:S.lugares.slice(0,20).map(p=>({n:String(p.nombre).slice(0,60),la:Math.round(p.lat*1e4)/1e4,lo:Math.round(p.lon*1e4)/1e4})),
+  tarea:S.tarea,perfil:S.perfil,limites:lim,llegada:S.llegada,duracion:S.duracion,fin:S.fin,negocio:S.negocio.slice(0,50),ts:FV.serverTimestamp()};
+ if(token)d.tokens=FV.arrayUnion(token);
+ await conTiempo(fbDb.collection('avisos').doc(u.uid).set(d,{merge:true}),15000);
+}
+/* cada cambio de configuración se refleja en el aviso (si este celular ya lo tiene activo) */
+function avisoSucio(){
+ if(!S.aviso.on||!store.get(KEY_TOK)||!avisoUsable())return;
+ clearTimeout(avisoT);avisoT=setTimeout(()=>guardarAviso(null).catch(e=>logError('aviso',e)),6000);
+}
+async function activarAviso(){
+ if(!avisoUsable()){toast('Para activar el aviso ingresá con tu cuenta.',4000);return false}
+ if(Notification.permission==='denied'){await ask({title:'Notificaciones bloqueadas',html:'Este celular tiene bloqueadas las notificaciones de la app. En Chrome tocá el candado (o ⋮ → Configuración del sitio), permití <b>Notificaciones</b> y volvé a tocar “Activar aviso”.',ok:'Entendido',cancel:'Cerrar'});return false}
+ if(avisoBusy)return false;avisoBusy=true;const antes=S.aviso.on;
+ try{
+  const p=Notification.permission==='granted'?'granted':await Notification.requestPermission();
+  if(p!=='granted'){toast('Sin permiso de notificaciones no podemos avisarte.',4500);return false}
+  const t=await tokenPush();
+  S.aviso.on=true;await guardarAviso(t);
+  store.set(KEY_TOK,String(Date.now()));save();clearTimeout(avisoT);
+  toast('✓ Aviso activado: te avisamos a las '+S.aviso.hora,4500);return true;
+ }catch(e){S.aviso.on=antes;logError('aviso',e);toast('No se pudo activar el aviso. Revisá tu conexión y probá de nuevo.',5000);return false}
+ finally{avisoBusy=false}
+}
+async function desactivarAviso(){
+ S.aviso.on=false;try{localStorage.removeItem(KEY_TOK)}catch(e){}save();clearTimeout(avisoT);
+ try{await guardarAviso(null)}catch(e){logError('aviso',e)}
+ toast('Aviso desactivado');
+}
+/* renueva el registro de este celular cada 7 días (los tokens de push pueden cambiar) */
+async function avisoAlIngresar(){
+ try{
+  if(!S.aviso.on||!avisoUsable()||Notification.permission!=='granted')return;
+  const ult=+store.get(KEY_TOK)||0;if(!ult||Date.now()-ult<7*DIA)return;
+  const t=await tokenPush();await guardarAviso(t);store.set(KEY_TOK,String(Date.now()));
+ }catch(e){logError('aviso',e)}
+}
+function selectorAviso(){
+ const hs=[];for(let m=17*60;m<=23*60+30;m+=30)hs.push(hm(m));
+ return `<label class="f">Hora del aviso<select data-av="hora">${hs.map(h=>`<option${h===S.aviso.hora?' selected':''}>${h}</option>`).join('')}</select></label>
+ <div class="sub" style="margin:10px 0 4px">Días que trabajás (te avisamos la noche anterior)</div>
+ <div class="seg">${DIAS_AV.map(([t,n])=>`<button data-act="avDia" data-v="${n}" class="${S.aviso.dias.includes(n)?'on':''}" aria-pressed="${S.aviso.dias.includes(n)}">${t}</button>`).join('')}</div>`;
+}
+function tarjetaAviso(){
+ if(!avisoPosible()||!cuenta)return '';
+ const reg=!!store.get(KEY_TOK),activo=S.aviso.on&&reg&&Notification.permission==='granted';
+ const sinLug=S.lugares.length?'':'<div class="err">Agregá al menos una localidad en el Mapa: sin localidades no hay nada que avisar.</div>';
+ const estado=activo?`<p class="sub"><b>✓ Activo en este celular.</b> Te avisamos a las ${esc(S.aviso.hora)}, hasta 2 horas después si el servicio se demora.</p>`
+  :S.aviso.on?'<p class="sub"><b>Activo en otro equipo.</b> Para recibirlo también en este celular tocá “Activar aviso”.</p>'
+  :'<p class="sub">Todas las noches te llega al celular el resumen del clima de mañana: qué localidad conviene y en qué horario.</p>';
+ const bloq=Notification.permission==='denied'?'<div class="err">Las notificaciones están bloqueadas en este celular. Permitilas desde el candado de Chrome.</div>':'';
+ return `<div class="card"><h2>🔔 Aviso de la noche anterior</h2>${estado}${bloq}${sinLug}${selectorAviso()}
+  <div class="g2" style="margin-top:10px">${activo?'<button class="sec" data-act="avOff">Desactivar</button><button class="sec" data-act="avProbar">Probar en este celular</button>':'<button data-act="avOn" style="grid-column:1/-1">Activar aviso en este celular</button>'}</div></div>`;
+}
+async function probarAviso(){
+ if(Notification.permission!=='granted'){toast('Primero activá el aviso.');return}
+ try{const reg=await navigator.serviceWorker.ready;await reg.showNotification('Clima para Instaladores',{body:'Así te va a llegar el aviso de la noche. ✓',icon:'./icons/icon-192.png',tag:'clima-prueba'});toast('Prueba enviada: mirá las notificaciones')}
+ catch(e){logError('aviso',e);toast('No se pudo mostrar la notificación')}
+}
+
+/* ============ ASISTENTE INICIAL ============
+   Se abre una sola vez, la primera vez que se usa la app (con cuenta, después de ingresar). */
+let asPaso=0;
+const cerrarAsistente=()=>{asPaso=0;if(!S.asist){S.asist=true;save()}};
+function asistenteSiCorresponde(){
+ if(S.asist||asPaso||!$('sheet').hidden||!$('admin').hidden)return;
+ if(LIC_ON&&(!$('gate').hidden||!cuenta))return;
+ asistente(1);
+}
+function asistente(n){
+ const box=$('sheet').firstElementChild;
+ if(sheetDone&&sheetDone!==cerrarAsistente)closeSheet(null);
+ sheetDone=cerrarAsistente;asPaso=n;
+ const bar=`<div class="sub" style="margin:-4px 0 8px">Paso ${n} de 3</div>`;
+ let cuerpo='',acc='';
+ if(n===1){
+  cuerpo=`<h2>👋 Bienvenido a Clima para Instaladores</h2>${bar}
+   <label class="f">Nombre de tu negocio<input data-text="negocio" maxlength="50" value="${esc(S.negocio)}" placeholder="Ej.: Seguridad del Oeste"></label>
+   <label class="f" style="margin-top:8px">Tu nombre<input data-text="instalador" maxlength="50" value="${esc(S.instalador)}" placeholder="Tu nombre"></label>
+   <div class="sub" style="margin:12px 0 4px">¿Cómo es tu trabajo habitual?</div>
+   <div class="seg">${[['sol','☀️ A pleno sol'],['sombra','🌳 Con sombra'],['int','🏠 Interior']].map(([v,t])=>`<button type="button" data-act="asTarea" data-v="${v}" class="${S.tarea===v?'on':''}">${t}</button>`).join('')}</div>`;
+  acc=`<button type="button" class="sec" data-act="asSkip">Saltar</button><button type="button" data-act="asNext">Siguiente</button>`;
+ }else if(n===2){
+  cuerpo=`<h2>🕗 Tu jornada</h2>${bar}<p class="sub">Con estos horarios buscamos las mejores ventanas para instalar.</p>
+   <div class="g3"><label class="f">Llegada<select data-set="llegada"></select></label><label class="f">Instalación<select data-set="duracion"></select></label><label class="f">Fin<select data-set="fin"></select></label></div>`;
+  acc=`<button type="button" class="sec" data-act="asBack">Atrás</button><button type="button" data-act="asNext">Siguiente</button>`;
+ }else{
+  const act=S.aviso.on&&store.get(KEY_TOK);
+  cuerpo=`<h2>🔔 Aviso de la noche anterior</h2>${bar}`+(avisoUsable()
+   ?`<p class="sub">Todas las noches te mandamos al celular el resumen del clima de mañana: qué localidad conviene y en qué horario. Lo podés cambiar cuando quieras desde Ajustes.</p>${selectorAviso()}${S.lugares.length?'':'<p class="sub">Después de terminar te pedimos tu primera localidad: sin localidades no hay nada que avisar.</p>'}${act?'<p class="sub"><b>✓ Aviso activado en este celular.</b></p>':''}`
+   :`<p class="sub">El aviso de la noche anterior se activa desde <b>Ajustes</b> cuando tengas tu cuenta lista${avisoPosible()?'':' (todavía no está habilitado en esta versión)'}.</p>`);
+  acc=`<button type="button" class="sec" data-act="asBack">Atrás</button>`+(avisoUsable()&&!act?`<button type="button" data-act="avOn">Activar aviso</button>`:'')+`<button type="button" class="${avisoUsable()&&!act?'sec':''}" data-act="asFin">Terminar</button>`;
+ }
+ box.innerHTML=`${cuerpo}<div class="actions">${acc}</div>`;
+ $('sheet').hidden=false;fillSelects();
 }
 
 /* Menú oculto: 5 toques al logo o al nombre; abre solo con la cuenta administradora */
@@ -2098,6 +2236,13 @@ const ACT={
  restoreAuto:()=>{const b=store.json(KEY_BK,[])[+$('bkSel').value];if(b)applyBackup(b.data)},
  undoZone,quickDel:b=>{const p=byId(b.dataset.id);if(!p)return;map.closePopup();keepPrevious();S.lugares=S.lugares.filter(x=>x.id!==p.id);save();renderAll();if(view==='ajustes')renderSettings();toastUndo('Quitaste '+p.nombre)},undoLast:()=>{const b=store.json(KEY_PREV,null);if(b&&b.data)applyBackup(b.data)},
  demoOn,demoOff,
+ avOn:async()=>{const ok=await activarAviso();if(asPaso===3)asistente(3);else if(ok)renderSettings()},
+ avOff:async()=>{await desactivarAviso();renderSettings()},
+ avDia:b=>{const n=+b.dataset.v,d=S.aviso.dias;S.aviso.dias=d.includes(n)?d.filter(x=>x!==n):[...d,n].sort();save();if(asPaso===3)asistente(3);else renderSettings()},
+ avProbar:probarAviso,
+ asNext:()=>asistente(Math.min(3,asPaso+1)),asBack:()=>asistente(Math.max(1,asPaso-1)),asSkip:()=>closeSheet(null),
+ asTarea:b=>{S.tarea=b.dataset.v;save();renderAll();asistente(1)},
+ asFin:()=>{const falta=!S.lugares.length;closeSheet(null);toast('¡Listo! Ya podés usar la app.',3500);if(falta)setTimeout(addSheet,300)},
  copyDiag:()=>copy(JSON.stringify({version:CONFIG.version,fecha:new Date().toISOString(),navegador:navigator.userAgent,online:navigator.onLine,localidades:S.lugares.length,zonas:S.zonas.length,errores:store.json(KEY_ERR,[])},null,1))
 };
 document.addEventListener('click',e=>{
@@ -2109,6 +2254,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('sheet').hidd
 document.addEventListener('change',e=>{
  const t=e.target;
  if(t.dataset.set){const k=t.dataset.set;S[k]=k==='duracion'?+t.value:t.value;if(k!=='fin'||mins(S.fin)<mins(S.llegada)+S.duracion*60){const j=jornada();S.fin=j.e===1440?'24:00':hm(j.e)}save();selSig='';renderAll();fillSelects()}
+ if(t.dataset.av==='hora'&&/^(1[7-9]|2[0-3]):[0-5]\d$/.test(t.value)){S.aviso.hora=t.value;save();toast('Hora del aviso: '+t.value,2000)}
  if(t.id==='chartPlace'){chartId=t.value;renderCharts()}
 });
 document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.text;if(k){S[k]=e.target.value.slice(0,50);save();renderStatus()}});
@@ -2127,6 +2273,7 @@ setInterval(()=>{if(document.hidden||drawing)return;tick++;const at=oldestAt();i
 applyTheme();autoBackup();fillSelects();
 $('mapwrap').classList.toggle('q',S.vista3h);
 show(location.hash.slice(1)||'mapa');fitAll();refresh();iniciarLicencia();
+setTimeout(asistenteSiCorresponde,1400);
 setTimeout(()=>{const s=$('splash');s.style.opacity=0;setTimeout(()=>s.remove(),320)},350);
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(e=>logError('service worker',e)));
 </script>

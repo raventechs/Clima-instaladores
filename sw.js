@@ -1,9 +1,9 @@
-/* Clima para Instaladores · service worker · v2.5.3 (03/12/2026)
+/* Clima para Instaladores · service worker · v3.0.0 (07/12/2026)
    Modo "red primero": si hay conexión siempre llega la versión nueva.
    Solo guarda los archivos propios de la app. NO guarda mapa ni pronóstico
    (el mapa de OpenStreetMap no permite uso sin conexión; el último pronóstico
    lo guarda la app con su hora de descarga). Subir VERSION en cada cambio. */
-const VERSION = 'clima-v2.5.3';
+const VERSION = 'clima-v3.0.0';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon.svg', './icons/icon-192.png',
   './icons/icon-512.png', './icons/apple-touch-icon.png', './ayuda/index.html'];
 
@@ -39,4 +39,29 @@ self.addEventListener('fetch', e => {
       return (await saved()) || Response.error();
     }
   })());
+});
+
+/* ---- Aviso de la noche anterior (notificación push) ----
+   El servidor manda un mensaje de datos {title, body, url, tag}. Siempre se muestra una notificación. */
+self.addEventListener('push', e => {
+  let p = {};
+  try { p = e.data ? e.data.json() : {}; } catch (_) { try { p = { body: e.data.text() }; } catch (__) { p = {}; } }
+  const n = Object.assign({}, p.data || {}, p.notification || {});
+  if (!n.title && !n.body && typeof p.title === 'string') Object.assign(n, p);
+  e.waitUntil(self.registration.showNotification(String(n.title || 'Clima para Instaladores'), {
+    body: String(n.body || 'Mirá el pronóstico de mañana.'),
+    icon: './icons/icon-192.png',
+    tag: String(n.tag || 'clima-aviso'),
+    lang: 'es-AR',
+    data: { url: String(n.url || './') }
+  }));
+});
+
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const destino = new URL((e.notification.data && e.notification.data.url) || './', self.registration.scope).href;
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(lista => {
+    for (const c of lista) { if (c.url.startsWith(self.registration.scope) && 'focus' in c) return c.focus(); }
+    return self.clients.openWindow(destino);
+  }));
 });

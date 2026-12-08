@@ -1,0 +1,8 @@
+{
+  "name": "clima-aviso",
+  "private": true,
+  "version": "3.0.0",
+  "description": "Aviso de la noche anterior de Clima para Instaladores (corre en GitHub Actions)",
+  "engines": { "node": ">=20" },
+  "dependencies": { "firebase-admin": "^12.7.0" }
+}

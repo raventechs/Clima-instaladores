@@ -1,0 +1,42 @@
+# Aviso de la noche anterior · Clima para Instaladores
+# Corre cada 15 minutos entre las 17:00 y las 23:59 (hora Argentina = 20:00 a 02:59 UTC).
+# Necesita el secreto FIREBASE_SERVICE_ACCOUNT (Settings > Secrets and variables > Actions).
+# Mientras el secreto no exista, la corrida termina sin hacer nada.
+# GitHub apaga los flujos programados tras 60 días sin actividad en el repositorio: cualquier cambio los reactiva.
+name: Aviso de la noche anterior
+
+on:
+  schedule:
+    - cron: '*/15 20-23,0-2 * * *'
+  workflow_dispatch:
+    inputs:
+      uid:
+        description: 'ID de cuenta para forzar un aviso de prueba ahora (opcional, el de 28 letras de Firebase)'
+        required: false
+        default: ''
+
+concurrency:
+  group: aviso
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  aviso:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Instalar firebase-admin
+        run: npm install --prefix scripts --no-audit --no-fund --omit=dev
+      - name: Prueba del semáforo y del mensaje (si falla, no se envía nada)
+        run: node scripts/prueba.js && node scripts/prueba-servidor.js
+      - name: Enviar avisos
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          FORZAR_UID: ${{ github.event.inputs.uid }}
+        run: node scripts/aviso.js
