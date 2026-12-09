@@ -1,9 +1,9 @@
-/* Clima para Instaladores · service worker · v3.0.2 (07/12/2026)
+/* Clima para Instaladores · service worker · v3.0.3 (07/12/2026)
    Modo "red primero": si hay conexión siempre llega la versión nueva.
    Solo guarda los archivos propios de la app. NO guarda mapa ni pronóstico
    (el mapa de OpenStreetMap no permite uso sin conexión; el último pronóstico
    lo guarda la app con su hora de descarga). Subir VERSION en cada cambio. */
-const VERSION = 'clima-v3.0.2';
+const VERSION = 'clima-v3.0.3';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon.svg', './icons/icon-192.png',
   './icons/icon-512.png', './icons/apple-touch-icon.png', './ayuda/index.html'];
 
