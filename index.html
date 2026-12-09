@@ -2,8 +2,10 @@
 <!--
 =====================================================================
  CLIMA PARA INSTALADORES · RavenTechs
- Versión: 3.0.0 (beta) · Fecha: 07/12/2026
+ Versión: 3.0.1 (beta) · Fecha: 09/12/2026
 
+ CAMBIOS 3.0.1
+  · Carteles del mapa (vista 3 h) más grandes y mejor repartidos: letra 14 px, semáforo más grande, más lugares de ubicación para que no se pisen. Solo visual; no toca datos.
  CAMBIOS 3.0.0
   - Aviso de la noche anterior: notificación al celular con el resumen de mañana (hora y días a elección).
     Lo envía un servidor de GitHub Actions con el MISMO semáforo de la app (scripts/aviso.js)
@@ -825,10 +827,10 @@ h2{font-size:16px;margin:0 0 10px}h3{font-size:14px;margin:14px 0 7px}
 .pin{display:flex;align-items:center;gap:4px;width:max-content;max-width:150px;transform:translate(-50%,-50%);background:var(--panel);color:var(--txt);border:2px solid var(--u);border-radius:99px;padding:3px 9px 3px 4px;font:700 11.5px system-ui;box-shadow:0 3px 10px #0008;white-space:nowrap}
 .pin em{font-style:normal;overflow:hidden;text-overflow:ellipsis}.pin.g{border-color:var(--g)}.pin.y{border-color:var(--y)}.pin.r{border-color:var(--r)}.pin.out{border-style:dashed}.pin.mini{padding:2px}.pin.top{box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 55%,transparent),0 3px 10px #0008;z-index:2}
 .mapq{position:absolute;left:9px;top:9px;z-index:450;background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:99px;padding:5px 11px;min-height:34px;font:700 12px system-ui;box-shadow:0 3px 10px #0007}.mapq.on{border-color:var(--accent2)}.mapwrap.full .mapq{display:none}
-@media(max-width:879px){.mapwrap.q:not(.full) #map{height:max(340px,50vh)}}.mapq:not([hidden])~.mapmsg{top:50px}.mapwrap.full .mapq:not([hidden])~.mapmsg{top:calc(9px + env(safe-area-inset-top))}.qc.slim{height:27px}.qc.slim em{line-height:19px}.mapmsg{pointer-events:none}
-.qk{position:relative;width:0;height:0}.qk .qd{position:absolute;left:-11px;top:-11px;display:block;width:22px;height:22px;border-radius:50%;background:var(--panel);box-shadow:0 2px 8px #0009}.qk .qd .dot{width:22px;height:22px;font-size:12px;border-width:2px}.qk.top .qd{box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 55%,transparent),0 2px 8px #0009}
-.qc{position:absolute;box-sizing:border-box;height:42px;overflow:hidden;background:var(--panel);color:var(--txt);border:4px solid var(--u);border-radius:11px;padding:0 2px;font:700 11px/15px system-ui;text-align:center;white-space:nowrap;box-shadow:0 3px 10px #0008}.qc.g{border-color:var(--g)}.qc.y{border-color:var(--y)}.qc.r{border-color:var(--r)}.qc.out{border-style:dashed}
-.qc em{display:block;font-style:normal;overflow:hidden;text-overflow:ellipsis}.qc div{display:flex;justify-content:center;gap:4px}.qc span{border-radius:4px;padding:0 2px}.qc span.y{background:var(--y-bg);color:var(--y);box-shadow:inset 0 0 0 1px var(--y)}.qc span.r{background:var(--r-bg);color:var(--r);box-shadow:inset 0 0 0 1px var(--r)}
+@media(max-width:879px){.mapwrap.q:not(.full) #map{height:max(340px,50vh)}}.mapq:not([hidden])~.mapmsg{top:50px}.mapwrap.full .mapq:not([hidden])~.mapmsg{top:calc(9px + env(safe-area-inset-top))}.qc.slim{height:34px}.qc.slim em{line-height:26px}.mapmsg{pointer-events:none}
+.qk{position:relative;width:0;height:0}.qk .qd{position:absolute;left:-15px;top:-15px;display:block;width:30px;height:30px;border-radius:50%;background:var(--panel);box-shadow:0 2px 8px #0009}.qk .qd .dot{width:30px;height:30px;font-size:17px;border-width:2px}.qk.top .qd{box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 55%,transparent),0 2px 8px #0009}
+.qc{position:absolute;box-sizing:border-box;height:54px;overflow:hidden;background:var(--panel);color:var(--txt);border:4px solid var(--u);border-radius:12px;padding:0 3px;font:700 14px/19px system-ui;text-align:center;white-space:nowrap;box-shadow:0 3px 10px #0008}.qc.g{border-color:var(--g)}.qc.y{border-color:var(--y)}.qc.r{border-color:var(--r)}.qc.out{border-style:dashed}
+.qc em{display:block;font-style:normal;overflow:hidden;text-overflow:ellipsis}.qc div{display:flex;justify-content:center;gap:5px}.qc span{border-radius:4px;padding:0 2px}.qc span.y{background:var(--y-bg);color:var(--y);box-shadow:inset 0 0 0 1px var(--y)}.qc span.r{background:var(--r-bg);color:var(--r);box-shadow:inset 0 0 0 1px var(--r)}
 .vtx{width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:#30d6a0;border:3px solid #fff;box-shadow:0 1px 6px #000a}
 .vtx.mid{width:16px;height:16px;margin:-8px 0 0 -8px;background:#fff;border:3px solid #30d6a0;opacity:.85}
 .leaflet-container{font:13px system-ui}.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--panel);color:var(--txt)}
@@ -1013,7 +1015,7 @@ footer{font-size:11.5px;color:var(--muted);text-align:center;padding:6px 8px 4px
 <script type="application/json" id="appConfig">
 {
  "config": {
-  "version": "3.0.0",
+  "version": "3.0.1",
   "apiClima": "https://api.open-meteo.com/v1/forecast",
   "apiGeo": "https://geocoding-api.open-meteo.com/v1/search",
   "mapaUrl": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
@@ -1370,11 +1372,11 @@ function glance(p){
  const period=(today?'Próx. 3 h':dayName(date,true))+' · '+pad(h0)+'–'+pad((h0+3)%24)+' h';
  return {st:s.st,items,period,today};
 }
-const textW=(()=>{const c=document.createElement('canvas').getContext('2d');return t=>{if(!c)return t.length*7;c.font='700 11px system-ui';return c.measureText(t).width}})();
+const textW=(()=>{const c=document.createElement('canvas').getContext('2d');return t=>{if(!c)return t.length*7;c.font='700 14px system-ui';return c.measureText(t).width}})();
 /* busca lugar para la etiqueta alrededor del punto, sin pisar nada */
 function freeSpot(pt,w,h,taken,size){
- const g=13,l=pt.x-11,c=pt.x-w/2,r=pt.x+11-w,up=pt.y-h-g,down=pt.y+g,mid=pt.y-h/2;
- return [[c,up],[c,down],[pt.x+g,mid],[pt.x-w-g,mid],[l,up],[r,up],[l,down],[r,down]].map(([x,y])=>({x,y,w,h}))
+ const g=17,l=pt.x-15,c=pt.x-w/2,r=pt.x+15-w,up=pt.y-h-g,down=pt.y+g,mid=pt.y-h/2;
+ return [[c,up],[c,down],[pt.x+g,mid],[pt.x-w-g,mid],[l,up],[r,up],[l,down],[r,down],[pt.x+g,up],[pt.x-w-g,up],[pt.x+g,down],[pt.x-w-g,down],[c,up-h-4],[c,down+h+4]].map(([x,y])=>({x,y,w,h}))
   .find(b=>b.x>=2&&b.y>=2&&b.x+b.w<=size.x-2&&b.y+b.h<=size.y-2&&!taken.some(q=>b.x<q.x+q.w&&b.x+b.w>q.x&&b.y<q.y+q.h&&b.y+b.h>q.y))||null;
 }
 function glanceIcon(g,name,cls,pt,box){
@@ -1393,22 +1395,22 @@ function drawMapLayers(an){
  const boxes=[],isTop=p=>!!(an&&an.top&&an.top.p.id===p.id),list=S.lugares.slice().sort((a,b)=>isTop(b)-isTop(a));
  /* zonas ocupadas: cada punto, el botón, el zoom y el resumen inferior */
  const size=map.getSize(),taken=[{x:0,y:0,w:170,h:48},{x:size.x-50,y:0,w:50,h:86},{x:0,y:size.y-78,w:size.x,h:78},
-  ...list.map(p=>{const q=map.latLngToContainerPoint([p.lat,p.lon]);return {x:q.x-11,y:q.y-11,w:22,h:22}})];
+  ...list.map(p=>{const q=map.latLngToContainerPoint([p.lat,p.lon]);return {x:q.x-15,y:q.y-15,w:30,h:30}})];
  const msg=$('mapMsg');if(!msg.hidden&&msg.offsetHeight)taken.push({x:0,y:0,w:size.x-50,h:msg.offsetHeight+54});
  let first=null;
  list.forEach(p=>{const r=an&&an.all.find(x=>x.p.id===p.id)||analyzePlace(p,selDate||today()),st=S.tarea==='int'?(r.intSt||'u'):r.st,top=isTop(p);
   /* si el nombre taparía otro marcador, se muestra solo el semáforo */
-  const pt=map.latLngToContainerPoint([p.lat,p.lon]),w=Math.min(150,34+p.nombre.length*7),hit=boxes.some(q=>Math.abs(q.x-pt.x)<(q.w+w)/2&&Math.abs(q.y-pt.y)<28);
+  const pt=map.latLngToContainerPoint([p.lat,p.lon]),w=Math.min(170,40+p.nombre.length*8),hit=boxes.some(q=>Math.abs(q.x-pt.x)<(q.w+w)/2&&Math.abs(q.y-pt.y)<28);
   boxes.push({x:pt.x,y:pt.y,w:hit?26:w});
   const cls=(r.cov.k==='out'?'out ':'')+(top?'top':''),g=glance(p);first=first||g;
   let ic;
   if(S.vista3h&&g&&!drawing){
    /* primero con nombre; si no entra, solo los valores; si tampoco, queda el color */
-   const vis=g.items.filter(x=>!x.q),vw=vis.reduce((a,x)=>a+textW(x.i+x.v)+8,6)+8,w=Math.ceil(Math.max(vw,Math.min(textW(p.nombre)+20,116),64));
+   const vis=g.items.filter(x=>!x.q),vw=vis.reduce((a,x)=>a+textW(x.i+x.v)+10,8)+10,w=Math.ceil(Math.max(vw,Math.min(textW(p.nombre)+26,150),84));
    let box;
-   if(!vis.length){box=freeSpot(pt,Math.ceil(Math.min(textW(p.nombre)+34,150)),27,taken,size);if(box)box.slim=box.ok=true} /* todo en verde: nombre y ✓ */
-   else{box=freeSpot(pt,w,42,taken,size);
-    if(!box){box=freeSpot(pt,Math.ceil(vw),27,taken,size);if(box)box.slim=true}}
+   if(!vis.length){box=freeSpot(pt,Math.ceil(Math.min(textW(p.nombre)+40,170)),34,taken,size);if(box)box.slim=box.ok=true} /* todo en verde: nombre y ✓ */
+   else{box=freeSpot(pt,w,54,taken,size);
+    if(!box){box=freeSpot(pt,Math.ceil(vw),34,taken,size);if(box)box.slim=true}}
    if(box)taken.push(box);ic=glanceIcon(g,p.nombre,cls,pt,box);
   }else ic=pinIcon(st,p.nombre,cls,hit);
   const m=L.marker([p.lat,p.lon],{icon:ic,zIndexOffset:top?1000:0,keyboard:true,title:p.nombre}).addTo(placeLayer);
