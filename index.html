@@ -2,9 +2,12 @@
 <!--
 =====================================================================
  CLIMA PARA INSTALADORES · RavenTechs
- Versión: 3.0.3 (beta) · Fecha: 09/12/2026
+ Versión: 3.1.0 (beta) · Fecha: 10/12/2026
 
- CAMBIOS 3.0.3
+ CAMBIOS 3.1.0
+  · Cartel de 3 h del mapa: ahora es un desplegable con las franjas de 3 h de la jornada (hoy y mañana). Por defecto sigue mostrando «Ahora · próx. 3 h». La elección no se guarda ni toca tus datos.
+
+ CAMBIOS 2.5.6
   · Carteles que se adaptan: si el ancho no entra, toman forma angosta y alta (valores en dos columnas) para que se vean todas las localidades.
  CAMBIOS 3.0.2
   · Mapa más alto en celular (igual que 2.5.5).
@@ -830,7 +833,7 @@ h2{font-size:16px;margin:0 0 10px}h3{font-size:14px;margin:14px 0 7px}
 .drawbar button{box-shadow:0 4px 16px #0007;padding:8px 5px;font-size:13px}
 .pin{display:flex;align-items:center;gap:4px;width:max-content;max-width:150px;transform:translate(-50%,-50%);background:var(--panel);color:var(--txt);border:2px solid var(--u);border-radius:99px;padding:3px 9px 3px 4px;font:700 11.5px system-ui;box-shadow:0 3px 10px #0008;white-space:nowrap}
 .pin em{font-style:normal;overflow:hidden;text-overflow:ellipsis}.pin.g{border-color:var(--g)}.pin.y{border-color:var(--y)}.pin.r{border-color:var(--r)}.pin.out{border-style:dashed}.pin.mini{padding:2px}.pin.top{box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 55%,transparent),0 3px 10px #0008;z-index:2}
-.mapq{position:absolute;left:9px;top:9px;z-index:450;background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:99px;padding:5px 11px;min-height:34px;font:700 12px system-ui;box-shadow:0 3px 10px #0007}.mapq.on{border-color:var(--accent2)}.mapwrap.full .mapq{display:none}
+.mapq{position:absolute;left:9px;top:9px;z-index:450;background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:99px;padding:5px 11px;min-height:34px;font:700 12px system-ui;box-shadow:0 3px 10px #0007}.mapq.on{border-color:var(--accent2)}.mapq{display:flex;align-items:center;padding:0;overflow:hidden;max-width:calc(100% - 72px)}.mapq[hidden]{display:none}.mapq button,.mapq select{background:transparent;color:inherit;border:0;border-radius:0;min-height:34px;padding:0 10px;font:700 12px system-ui}.mapq select{min-width:0;flex:1 1 auto;padding:0 4px;text-overflow:ellipsis;cursor:pointer}.mapq select option,.mapq select optgroup{color:#111;background:#fff;font:600 14px system-ui}.mapq .qi{padding-left:11px}.mapq .qx{padding:0 11px 0 6px}.mapq:not(.on) select,.mapq:not(.on) .qi,.mapq:not(.on) .qx{display:none}.mapq.on .qtog{display:none}.mapwrap.full .mapq{display:none}
 @media(max-width:879px){#map{height:max(340px,60vh)}.mapwrap.q:not(.full) #map{height:max(400px,66vh)}}.mapq:not([hidden])~.mapmsg{top:50px}.mapwrap.full .mapq:not([hidden])~.mapmsg{top:calc(9px + env(safe-area-inset-top))}.qc.slim{height:34px}.qc.slim em{line-height:26px}.mapmsg{pointer-events:none}
 .qk{position:relative;width:0;height:0}.qk .qd{position:absolute;left:-15px;top:-15px;display:block;width:30px;height:30px;border-radius:50%;background:var(--panel);box-shadow:0 2px 8px #0009}.qk .qd .dot{width:30px;height:30px;font-size:17px;border-width:2px}.qk.top .qd{box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 55%,transparent),0 2px 8px #0009}
 .qc{position:absolute;box-sizing:border-box;height:54px;overflow:hidden;background:var(--panel);color:var(--txt);border:4px solid var(--u);border-radius:12px;padding:0 3px;font:700 14px/19px system-ui;text-align:center;white-space:nowrap;box-shadow:0 3px 10px #0008}.qc.g{border-color:var(--g)}.qc.y{border-color:var(--y)}.qc.r{border-color:var(--r)}.qc.out{border-style:dashed}
@@ -935,7 +938,7 @@ footer{font-size:11.5px;color:var(--muted);text-align:center;padding:6px 8px 4px
   <div class="mapwrap" id="mapwrap">
    <div class="mapbox">
     <div id="map" aria-label="Mapa de cobertura"></div>
-    <button class="mapq" id="mapQ" data-act="vista3h" hidden></button>
+    <div class="mapq" id="mapQ" hidden><button type="button" class="qtog" id="mapQt" data-act="vista3h">⏱ Ver 3 h</button><span class="qi" aria-hidden="true">⏱</span><select id="winSel" aria-label="Ventana de 3 horas del día"></select><button type="button" class="qx" data-act="vista3h" aria-label="Ocultar la vista de 3 horas">✕</button></div>
     <div class="mapmsg" id="mapMsg" hidden></div>
     <button class="maphead" id="mapHead" data-act="seeReco" hidden></button>
    </div>
@@ -1019,7 +1022,7 @@ footer{font-size:11.5px;color:var(--muted);text-align:center;padding:6px 8px 4px
 <script type="application/json" id="appConfig">
 {
  "config": {
-  "version": "3.0.3",
+  "version": "3.1.0",
   "apiClima": "https://api.open-meteo.com/v1/forecast",
   "apiGeo": "https://geocoding-api.open-meteo.com/v1/search",
   "mapaUrl": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
@@ -1326,6 +1329,21 @@ function availableDates(){
  return Array.from(set).filter(d=>d>=min).sort();
 }
 let selDate=null;
+/* ventana elegida en el cartel de 3 h: {date,h,len}. null = automática (ahora / desde la llegada). No se guarda */
+let winSel=null;
+/* franjas seguidas de 3 h dentro de la jornada; hoy se omiten las que ya terminaron */
+function franjas(date){
+ const p=S.lugares.find(entry);if(!p)return [];
+ const n=nowAt(entry(p).data),j=jornada(),top=Math.min(24,Math.ceil(j.e/60)),out=[];
+ for(let h=Math.floor(j.a/60);h*60<j.e&&h<24;h+=3){const end=Math.min(h+3,top);if(end<=h)break;if(date===n.date&&end*60<=n.min)continue;out.push({date,h,len:end-h})}
+ return out;
+}
+/* días que ofrece el desplegable: hoy y mañana (más el día elegido, si es otro) */
+function ventanaDias(){
+ const p=S.lugares.find(entry);if(!p)return [];
+ const ds=availableDates(),t=nowAt(entry(p).data).date,tm=addDays(t,1);
+ const out=[t,tm].filter(d=>ds.includes(d));if(selDate&&!out.includes(selDate))out.push(selDate);return out.sort();
+}
 function ensureDate(){
  const ds=availableDates();if(!ds.length){selDate=null;return ds}
  if(!ds.includes(selDate)){const e=entry(S.lugares.find(entry)),n=nowAt(e.data),j=jornada();
@@ -1362,8 +1380,8 @@ const addDays=(d,n)=>new Date(Date.parse(d+'T12:00:00Z')+n*864e5).toISOString().
 /* hoy: desde la hora actual · otro día: desde la hora de llegada */
 function glance(p){
  const e=entry(p);if(!e)return null;
- const n=nowAt(e.data),date=selDate||n.date,today=date===n.date,h0=Math.floor((today?n.min:jornada().a)/60),mode=S.tarea==='int'?'int':extMode();
- const s=summarize([0,1,2].map(k=>slot(e.data,h0+k<24?date:addDays(date,1),(h0+k)%24,mode)));
+ const n=nowAt(e.data),date=selDate||n.date,today=date===n.date,w=winSel&&winSel.date===date?winSel:null,h0=w?w.h:Math.floor((today?n.min:jornada().a)/60),len=w?w.len:3,mode=S.tarea==='int'?'int':extMode();
+ const s=summarize(Array.from({length:len},(_,k)=>slot(e.data,h0+k<24?date:addDays(date,1),(h0+k)%24,mode)));
  const lvl=(...ks)=>{const r=s.reasons.filter(r=>ks.includes(r.k));return r.some(r=>r.lvl==='r')?'r':r.length?'y':''};
  const items=[];
  if(mode!=='int')items.push({i:'☀️',v:fnum(s.uv),l:lvl('uv'),t:'UV'});
@@ -1373,7 +1391,7 @@ function glance(p){
  if(lvl('cold'))items.push({i:'❄️',v:fnum(s.cold)+'°',l:lvl('cold'),t:'frío'});
  /* bajo el límite amarillo no se muestra en la etiqueta (sí en el detalle); sin dato se deja a la vista */
  items.forEach(x=>{x.q=!x.l&&!/—|\?/.test(x.v)});
- const period=(today?'Próx. 3 h':dayName(date,true))+' · '+pad(h0)+'–'+pad((h0+3)%24)+' h';
+ const hEnd=h0+len,period=(!w&&today?'Próx. 3 h':dayName(date,true))+' · '+pad(h0)+'–'+pad(hEnd>24?hEnd%24:hEnd)+' h';
  return {st:s.st,items,period,today};
 }
 const textW=(()=>{const c=document.createElement('canvas').getContext('2d');return t=>{if(!c)return t.length*7;c.font='700 14px system-ui';return c.measureText(t).width}})();
@@ -1390,10 +1408,37 @@ function glanceIcon(g,name,cls,pt,box){
 function renderGlanceBtn(g){
  const b=$('mapQ');b.hidden=!g||!!drawing;if(b.hidden)return;
  $('mapwrap').classList.toggle('q',S.vista3h);
- b.textContent='⏱ '+(S.vista3h?g.period+' ✕':'Ver 3 h');b.classList.toggle('on',S.vista3h);
- b.setAttribute('aria-pressed',S.vista3h);
+ b.classList.toggle('on',S.vista3h);$('mapQt').setAttribute('aria-pressed',S.vista3h);
+ fillWinSel();
+}
+/* arma las franjas del desplegable; no lo toca mientras está abierto para que no se cierre solo */
+let winSig='';
+function fillWinSel(){
+ const sel=$('winSel');if(!sel)return;
+ const p=S.lugares.find(entry);if(!p)return;
+ const n=nowAt(entry(p).data),days=ventanaDias(),groups=[];
+ days.forEach(d=>{
+  const opts=[];
+  if(d===n.date)opts.push({v:'auto',t:'Ahora · próx. 3 h'});
+  franjas(d).forEach(f=>{const e=f.h+f.len;opts.push({v:d+'|'+f.h+'|'+f.len,t:dayName(d,true)+' · '+pad(f.h)+'–'+pad(e)+' h'})});
+  if(opts.length)groups.push({l:dayName(d),opts});
+ });
+ const cur=winSel&&winSel.date===selDate?winSel.date+'|'+winSel.h+'|'+winSel.len:selDate===n.date?'auto':(()=>{const f=franjas(selDate)[0];return f?selDate+'|'+f.h+'|'+f.len:''})();
+ const sig=JSON.stringify(groups);
+ if(sig!==winSig&&document.activeElement!==sel){
+  sel.innerHTML=groups.map(g=>`<optgroup label="${esc(g.l)}">${g.opts.map(o=>`<option value="${o.v}">${esc(o.t)}</option>`).join('')}</optgroup>`).join('');
+  winSig=sig;
+ }
+ if(document.activeElement!==sel)sel.value=cur;
+}
+function pickWin(v){
+ map.closePopup();
+ if(v==='auto'){winSel=null;selDate=nowAt(entry(S.lugares.find(entry)).data).date}
+ else{const [d,h,l]=v.split('|');if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||!(+h>=0&&+h<24)||!(+l>=1&&+l<=3))return;winSel={date:d,h:+h,len:+l};selDate=d}
+ range='day';renderAll();
 }
 function drawMapLayers(an){
+ if(winSel&&!franjas(winSel.date).some(f=>f.h===winSel.h&&f.len===winSel.len))winSel=null;
  zoneLayer.clearLayers();placeLayer.clearLayers();
  S.zonas.forEach(z=>{if(drawing&&drawing.id===z.id)return;L.polygon(z.puntos,{color:z.color,weight:3,fillColor:z.color,fillOpacity:z.activa?.14:.03,dashArray:z.activa?null:'6 7',interactive:!drawing}).addTo(zoneLayer).bindTooltip(esc(z.nombre),{sticky:true}).on('click',e=>zonePopup(z,e.latlng))});
  const boxes=[],isTop=p=>!!(an&&an.top&&an.top.p.id===p.id),list=S.lugares.slice().sort((a,b)=>isTop(b)-isTop(a));
@@ -2213,7 +2258,7 @@ const ACT={
  pick:()=>{closeSheet(null);go('mapa');picking=true;mapMsg('Tocá en el mapa el lugar que querés agregar.');scrollTo(0,0)},
  drawCancel:()=>endDraw(),drawUndo:()=>{if(drawing){drawing.pts.pop();paintDraw()}},drawFinish:finishDraw,
  sheetClose:()=>closeSheet(null),
- day:b=>{selDate=b.dataset.v;range='day';renderAll()},
+ day:b=>{selDate=b.dataset.v;winSel=null;range='day';renderAll()},
  openDay:b=>{selDate=b.dataset.v;panel='reco';go('mapa')},
  filter:b=>{S.filtro=b.dataset.v;save();renderAll();const z=S.zonas.find(z=>z.id===S.filtro);if(z)map.fitBounds(z.puntos,{padding:[40,40]});else fitAll()},
  task:b=>{S.tarea=b.dataset.v;save();renderAll()},
@@ -2264,6 +2309,7 @@ document.addEventListener('change',e=>{
  if(t.dataset.set){const k=t.dataset.set;S[k]=k==='duracion'?+t.value:t.value;if(k!=='fin'||mins(S.fin)<mins(S.llegada)+S.duracion*60){const j=jornada();S.fin=j.e===1440?'24:00':hm(j.e)}save();selSig='';renderAll();fillSelects()}
  if(t.dataset.av==='hora'&&/^(1[7-9]|2[0-3]):[0-5]\d$/.test(t.value)){S.aviso.hora=t.value;save();toast('Hora del aviso: '+t.value,2000)}
  if(t.id==='chartPlace'){chartId=t.value;renderCharts()}
+ if(t.id==='winSel')pickWin(t.value);
 });
 document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.text;if(k){S[k]=e.target.value.slice(0,50);save();renderStatus()}});
 $('queryForm').onsubmit=e=>{e.preventDefault();search($('queryInput').value,$('queryList'),g=>{$('queryInput').value='';consult(g)},e.target.querySelector('button'))};
