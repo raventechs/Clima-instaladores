@@ -2,7 +2,10 @@
 <!--
 =====================================================================
  CLIMA PARA INSTALADORES · RavenTechs
- Versión: 2.7.0 (beta) · Fecha: 18/12/2026
+ Versión: 2.7.1 (beta) · Fecha: 18/12/2026
+
+ CAMBIOS 2.7.1
+  · Cartel del mapa: una sola cifra de temperatura. La sensación entre paréntesis es la que manda en el semáforo (🔥 calor o ❄️ frío cuando pasa el límite, con su color); ya no hay un segundo número aparte.
 
  CAMBIOS 2.7.0
   · La temperatura muestra la sensación térmica entre paréntesis (solo el número) cuando difiere 1 grado o más: pantalla de la localidad, tabla por hora y carteles del mapa. El semáforo ya se calculaba con la sensación; no cambia.
@@ -1016,7 +1019,7 @@ footer{font-size:11.5px;color:var(--muted);text-align:center;padding:6px 8px 4px
 <script type="application/json" id="appConfig">
 {
  "config": {
-  "version": "2.7.0",
+  "version": "2.7.1",
   "apiClima": "https://api.open-meteo.com/v1/forecast",
   "apiGeo": "https://geocoding-api.open-meteo.com/v1/search",
   "mapaUrl": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
@@ -1377,13 +1380,13 @@ function glance(p){
  if(mode!=='int')items.push({i:'☀️',v:fnum(s.uv),l:lvl('uv'),t:'UV'});
  items.push({i:lvl('code')==='r'?'⛈':'🌧',v:fnum(s.prob)+'%',l:lvl('prob','mm','code'),t:'lluvia'});
  items.push({i:'💨',v:fnum(s.gust),l:lvl('gust'),t:'ráfagas',u:' km/h'});
- if(lvl('heat'))items.push({i:'🔥',v:fnum(s.heat)+'°',l:lvl('heat'),t:'calor'});
- if(lvl('cold'))items.push({i:'❄️',v:fnum(s.cold)+'°',l:lvl('cold'),t:'frío'});
  /* bajo el límite amarillo no se muestra en la etiqueta (sí en el detalle); sin dato se deja a la vista */
  items.forEach(x=>{x.q=!x.l&&!/—|\?/.test(x.v)});
- items.unshift({i:'🌡️',v:tempTxt,l:'',t:'temperatura',temp:true,q:false});
+ /* una sola cifra de temperatura: entre paréntesis va la sensación que manda en el semáforo (calor o frío, la que pasa el límite) y el cartel toma su color */
+ const lh=lvl('heat'),lc=lh?'':lvl('cold'),cold=sls.reduce((a,b)=>isNum(b.temp)&&(!a||b.temp<a.temp)?b:a,null),ref=lc&&cold?cold:hot,sensV=lh?s.heat:lc?s.cold:(ref?ref.sens:null),tTxt=ref&&isNum(ref.temp)?tsTxt(ref.temp,mode==='int'?null:sensV):'—';
+ items.unshift({i:lh?'🔥':lc?'❄️':'🌡️',v:tTxt,l:lh||lc,t:lh?'calor (sensación)':lc?'frío (sensación)':'temperatura',temp:true,q:false});
  const hEnd=h0+len,period=(!w&&today?'Próx. 3 h':dayName(date,true))+' · '+pad(h0)+'–'+pad(hEnd>24?hEnd%24:hEnd)+' h';
- return {st:s.st,items,period,today,tempTxt};
+ return {st:s.st,items,period,today,tempTxt:tTxt};
 }
 const textW=(()=>{const c=document.createElement('canvas').getContext('2d');return t=>{if(!c)return t.length*7;c.font='700 14px system-ui';return c.measureText(t).width}})();
 /* busca lugar para la etiqueta alrededor del punto, sin pisar nada */
@@ -1448,7 +1451,7 @@ function drawMapLayers(an){
    /* primero con nombre; si no entra, solo los valores; si tampoco, queda el color */
    /* tamaño según el zoom: lejos los carteles se achican, cerca vuelven al tamaño normal (nunca menos de 0,7) */
    const z=map.getZoom(),k=z>=12?1:z>=11?.9:z>=10?.8:.7,fs=(w,h)=>freeSpot(pt,Math.ceil(w*k),Math.ceil(h*k),taken,size);
-   const vis=g.items.filter(x=>!x.q),alertas=vis.filter(x=>!x.temp),vw=vis.reduce((a,x)=>a+textW(x.i+x.v)+10,8)+10,w=Math.ceil(Math.max(vw,Math.min(textW(p.nombre)+26,150),84));
+   const vis=g.items.filter(x=>!x.q),alertas=vis.filter(x=>!x.temp||x.l),vw=vis.reduce((a,x)=>a+textW(x.i+x.v)+10,8)+10,w=Math.ceil(Math.max(vw,Math.min(textW(p.nombre)+26,150),84));
    let box;
    if(!alertas.length){box=fs(Math.min(textW(p.nombre+' ✓ '+g.tempTxt)+30,210),34);if(box)box.slim=box.ok=true} /* todo en verde: nombre, ✓ y temperatura */
    else{box=fs(w,54);
