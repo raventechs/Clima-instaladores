@@ -2,7 +2,11 @@
 <!--
 =====================================================================
  CLIMA PARA INSTALADORES · RavenTechs
- Versión: 2.6.0 (beta) · Fecha: 10/12/2026
+ Versión: 2.7.0 (beta) · Fecha: 18/12/2026
+
+ CAMBIOS 2.7.0
+  · La temperatura muestra la sensación térmica entre paréntesis (solo el número) cuando difiere 1 grado o más: pantalla de la localidad, tabla por hora y carteles del mapa. El semáforo ya se calculaba con la sensación; no cambia.
+  · Carteles del mapa: ahora llevan la temperatura y se achican al alejar el zoom (100 % desde zoom 12, 90 % en 11, 80 % en 10, 70 % más lejos).
 
  CAMBIOS 2.6.0
   · Cartel de 3 h del mapa: ahora es un desplegable con las franjas de 3 h de la jornada (hoy y mañana). Por defecto sigue mostrando «Ahora · próx. 3 h». La elección no se guarda ni toca tus datos.
@@ -1012,7 +1016,7 @@ footer{font-size:11.5px;color:var(--muted);text-align:center;padding:6px 8px 4px
 <script type="application/json" id="appConfig">
 {
  "config": {
-  "version": "2.6.0",
+  "version": "2.7.0",
   "apiClima": "https://api.open-meteo.com/v1/forecast",
   "apiGeo": "https://geocoding-api.open-meteo.com/v1/search",
   "mapaUrl": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
@@ -1060,6 +1064,9 @@ const hm=m=>pad(Math.floor(m/60)%24)+':'+pad(m%60);
 const mins=s=>{const [h,m]=String(s).split(':').map(Number);return h*60+(m||0)};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const isNum=v=>typeof v==='number'&&Number.isFinite(v);
+/* temperatura con la sensación entre paréntesis: solo si difiere 1 grado o más (redondeados) */
+const tsHas=(t,sn)=>isNum(t)&&isNum(sn)&&Math.abs(Math.round(sn)-Math.round(t))>=1;
+const tsTxt=(t,sn)=>fnum(t)+'°'+(tsHas(t,sn)?' ('+fnum(sn)+')':'');
 const fnum=(v,d=0)=>isNum(v)?(d?v.toFixed(d).replace('.',','):String(Math.round(v))):'—';
 const maxOf=a=>{const b=a.filter(isNum);return b.length?Math.max(...b):null};
 const minOf=a=>{const b=a.filter(isNum);return b.length?Math.min(...b):null};
@@ -1363,7 +1370,8 @@ const addDays=(d,n)=>new Date(Date.parse(d+'T12:00:00Z')+n*864e5).toISOString().
 function glance(p){
  const e=entry(p);if(!e)return null;
  const n=nowAt(e.data),date=selDate||n.date,today=date===n.date,w=winSel&&winSel.date===date?winSel:null,h0=w?w.h:Math.floor((today?n.min:jornada().a)/60),len=w?w.len:3,mode=S.tarea==='int'?'int':extMode();
- const s=summarize(Array.from({length:len},(_,k)=>slot(e.data,h0+k<24?date:addDays(date,1),(h0+k)%24,mode)));
+ const sls=Array.from({length:len},(_,k)=>slot(e.data,h0+k<24?date:addDays(date,1),(h0+k)%24,mode)),s=summarize(sls);
+ const hot=sls.reduce((a,b)=>isNum(b.temp)&&(!a||!isNum(a.temp)||b.temp>a.temp)?b:a,null),tempTxt=hot&&isNum(hot.temp)?tsTxt(hot.temp,mode==='int'?null:hot.sens):'—';
  const lvl=(...ks)=>{const r=s.reasons.filter(r=>ks.includes(r.k));return r.some(r=>r.lvl==='r')?'r':r.length?'y':''};
  const items=[];
  if(mode!=='int')items.push({i:'☀️',v:fnum(s.uv),l:lvl('uv'),t:'UV'});
@@ -1373,8 +1381,9 @@ function glance(p){
  if(lvl('cold'))items.push({i:'❄️',v:fnum(s.cold)+'°',l:lvl('cold'),t:'frío'});
  /* bajo el límite amarillo no se muestra en la etiqueta (sí en el detalle); sin dato se deja a la vista */
  items.forEach(x=>{x.q=!x.l&&!/—|\?/.test(x.v)});
+ items.unshift({i:'🌡️',v:tempTxt,l:'',t:'temperatura',temp:true,q:false});
  const hEnd=h0+len,period=(!w&&today?'Próx. 3 h':dayName(date,true))+' · '+pad(h0)+'–'+pad(hEnd>24?hEnd%24:hEnd)+' h';
- return {st:s.st,items,period,today};
+ return {st:s.st,items,period,today,tempTxt};
 }
 const textW=(()=>{const c=document.createElement('canvas').getContext('2d');return t=>{if(!c)return t.length*7;c.font='700 14px system-ui';return c.measureText(t).width}})();
 /* busca lugar para la etiqueta alrededor del punto, sin pisar nada */
@@ -1384,7 +1393,7 @@ function freeSpot(pt,w,h,taken,size){
   .find(b=>b.x>=2&&b.y>=2&&b.x+b.w<=size.x-2&&b.y+b.h<=size.y-2&&!taken.some(q=>b.x<q.x+q.w&&b.x+b.w>q.x&&b.y<q.y+q.h&&b.y+b.h>q.y))||null;
 }
 function glanceIcon(g,name,cls,pt,box){
- const card=box?`<div class="qc ${g.st} ${cls}${box.slim?' slim':''}${box.tall?' tall':''}" style="left:${Math.round(box.x-pt.x)}px;top:${Math.round(box.y-pt.y)}px;width:${box.w}px${box.tall?';height:'+box.h+'px':''}">${box.ok?`<em>${esc(name)} ✓</em>`:`${box.slim?'':`<em>${esc(name)}</em>`}<div>${g.items.filter(x=>!x.q).map(x=>`<span class="${x.l}">${x.i}${x.v}</span>`).join('')}</div>`}</div>`:'';
+ const card=box?`<div class="qc ${g.st} ${cls}${box.slim?' slim':''}${box.tall?' tall':''}" style="left:${Math.round(box.x-pt.x)}px;top:${Math.round(box.y-pt.y)}px;width:${Math.round(box.w/(box.k||1))}px${box.tall?';height:'+Math.round(box.h/(box.k||1))+'px':''}${box.k&&box.k<1?';transform:scale('+box.k+');transform-origin:0 0':''}">${box.ok?`<em>${esc(name)} ✓ ${esc(g.tempTxt)}</em>`:`${box.slim?'':`<em>${esc(name)}</em>`}<div>${g.items.filter(x=>!x.q).map(x=>`<span class="${x.l}">${x.i}${x.v}</span>`).join('')}</div>`}</div>`:'';
  return L.divIcon({className:'',iconSize:[0,0],html:`<div class="qk ${cls}"><span class="qd">${dot(g.st)}</span>${card}</div>`});
 }
 function renderGlanceBtn(g){
@@ -1437,13 +1446,16 @@ function drawMapLayers(an){
   let ic;
   if(S.vista3h&&g&&!drawing){
    /* primero con nombre; si no entra, solo los valores; si tampoco, queda el color */
-   const vis=g.items.filter(x=>!x.q),vw=vis.reduce((a,x)=>a+textW(x.i+x.v)+10,8)+10,w=Math.ceil(Math.max(vw,Math.min(textW(p.nombre)+26,150),84));
+   /* tamaño según el zoom: lejos los carteles se achican, cerca vuelven al tamaño normal (nunca menos de 0,7) */
+   const z=map.getZoom(),k=z>=12?1:z>=11?.9:z>=10?.8:.7,fs=(w,h)=>freeSpot(pt,Math.ceil(w*k),Math.ceil(h*k),taken,size);
+   const vis=g.items.filter(x=>!x.q),alertas=vis.filter(x=>!x.temp),vw=vis.reduce((a,x)=>a+textW(x.i+x.v)+10,8)+10,w=Math.ceil(Math.max(vw,Math.min(textW(p.nombre)+26,150),84));
    let box;
-   if(!vis.length){box=freeSpot(pt,Math.ceil(Math.min(textW(p.nombre)+40,170)),34,taken,size);if(box)box.slim=box.ok=true} /* todo en verde: nombre y ✓ */
-   else{box=freeSpot(pt,w,54,taken,size);
+   if(!alertas.length){box=fs(Math.min(textW(p.nombre+' ✓ '+g.tempTxt)+30,210),34);if(box)box.slim=box.ok=true} /* todo en verde: nombre, ✓ y temperatura */
+   else{box=fs(w,54);
     /* si el cartel ancho no entra, se prueba uno angosto y alto (nombre arriba, valores en dos columnas) */
-    if(!box){const mw=vis.reduce((a,x)=>Math.max(a,textW(x.i+x.v)+10),0),cols=vis.length>2?2:1,rows=Math.ceil(vis.length/cols),tw=Math.ceil(Math.max(Math.min(textW(p.nombre)+26,150),cols*mw+(cols-1)*5+12,84)),th=8+19+4+rows*21+(rows-1)*4+3;box=freeSpot(pt,tw,th,taken,size);if(box)box.tall=true}
-    if(!box){box=freeSpot(pt,Math.ceil(vw),34,taken,size);if(box)box.slim=true}}
+    if(!box){const mw=vis.reduce((a,x)=>Math.max(a,textW(x.i+x.v)+10),0),cols=vis.length>2?2:1,rows=Math.ceil(vis.length/cols),tw=Math.ceil(Math.max(Math.min(textW(p.nombre)+26,150),cols*mw+(cols-1)*5+12,84)),th=8+19+4+rows*21+(rows-1)*4+3;box=fs(tw,th);if(box)box.tall=true}
+    if(!box){box=fs(Math.ceil(vw),34);if(box)box.slim=true}}
+   if(box)box.k=k;
    if(box)taken.push(box);ic=glanceIcon(g,p.nombre,cls,pt,box);
   }else ic=pinIcon(st,p.nombre,cls,hit);
   const m=L.marker([p.lat,p.lon],{icon:ic,zIndexOffset:top?1000:0,keyboard:true,title:p.nombre}).addTo(placeLayer);
@@ -1772,7 +1784,7 @@ function renderCharts(){
  let last='';
  $('hourly').innerHTML=`<p class="sub">${esc(p.nombre)} · descargado ${stamp(e.at)} · la banda azul de los gráficos marca tu jornada</p><div class="tw"><table><thead><tr><th>Hora</th><th>Clima</th><th>Temp. / sens.</th><th>UV</th><th>Lluvia</th><th>Viento / ráf.</th></tr></thead><tbody>`+
   (rows.map(([dt,h])=>{const s=slot(d,dt,h),head=dt!==last?`<tr><th colspan="6" style="text-align:left">${esc(dayName(dt))}</th></tr>`:'';last=dt;
-   return head+`<tr><td><b>${pad(h)} h</b><small>${dot(s.st)}</small><small>${s.st==='r'?'Evitar':s.st==='y'?'Cuidado':s.st==='g'?'Bien':'S/D'}</small></td><td title="${esc(wxName(s.code))}">${icon(s.code)}<small>${esc(wxName(s.code))}</small></td><td>${fnum(s.temp)}°<small>sens. ${fnum(s.sens)}°</small></td><td>${fnum(s.uv)}<small>${fnum(s.rad)} W/m²</small></td><td>${fnum(s.prob)}%<small>${fnum(s.mm,1)} mm</small></td><td>${fnum(s.wind)} / ${fnum(s.gust)}<small>km/h</small></td></tr>`}).join('')||'<tr><td colspan="6">Sin datos horarios.</td></tr>')+'</tbody></table></div><p class="sub" style="margin-top:8px">Cada fila resume la hora que comienza en ese horario. Semáforo y sensación calculados '+MODO[extMode()]+'.</p>';
+   return head+`<tr><td><b>${pad(h)} h</b><small>${dot(s.st)}</small><small>${s.st==='r'?'Evitar':s.st==='y'?'Cuidado':s.st==='g'?'Bien':'S/D'}</small></td><td title="${esc(wxName(s.code))}">${icon(s.code)}<small>${esc(wxName(s.code))}</small></td><td>${tsTxt(s.temp,s.sens)}</td><td>${fnum(s.uv)}<small>${fnum(s.rad)} W/m²</small></td><td>${fnum(s.prob)}%<small>${fnum(s.mm,1)} mm</small></td><td>${fnum(s.wind)} / ${fnum(s.gust)}<small>km/h</small></td></tr>`}).join('')||'<tr><td colspan="6">Sin datos horarios.</td></tr>')+'</tbody></table></div><p class="sub" style="margin-top:8px">Cada fila resume la hora que comienza en ese horario. Semáforo y sensación calculados '+MODO[extMode()]+'.</p>';
 }
 
 /* ============ PANTALLA: CONSULTA PUNTUAL ============ */
@@ -1797,7 +1809,7 @@ function renderQuery(){
  const days=(d.daily&&d.daily.time||[]).filter(x=>x>=n.date).map(date=>{const r=analyzePlace(p,date);return `<div class="loc"><div class="lhead"><span class="lname">${esc(dayName(date,true))}</span>${dot(r.st)}</div><div class="ltxt">${esc(windowText(r))}</div>${r.slots.length?strip(r):''}</div>`}).join('');
  el.innerHTML=`${Q.error?`<div class="banner r"><span>${esc(Q.error)} Datos guardados del ${stamp(e.at)}.</span></div>`:''}<div class="card"><h2>${esc(p.nombre)}</h2><p class="sub">${esc(p.region)}</p>
  <div class="banner ${c.k==='out'?'y':''}"><span><b>${c.k==='in'?'● Dentro de tu cobertura':c.k==='out'?'○ Fuera de tu cobertura':'Cobertura sin definir'}</b><br>${esc(c.k==='ref'?'Dibujá una zona para saber si queda dentro o fuera.':c.txt)}</span></div>
- <div class="now">${icon(cur.weather_code)} ${fnum(cur.temperature_2m)}°C</div><div>${esc(wxName(cur.weather_code))} · sensación ${MODO[extMode()]} ${fnum(sensOf(f,cur.temperature_2m,extMode()))}°C · UV ${fnum(sl.uv)}</div>
+ <div class="now">${icon(cur.weather_code)} ${fnum(cur.temperature_2m)}°C${tsHas(cur.temperature_2m,sensOf(f,cur.temperature_2m,extMode()))?` (${fnum(sensOf(f,cur.temperature_2m,extMode()))})`:''}</div><div>${esc(wxName(cur.weather_code))} · sensación ${MODO[extMode()]} ${fnum(sensOf(f,cur.temperature_2m,extMode()))}°C · UV ${fnum(sl.uv)}</div>
  <div class="sub" style="margin:5px 0">Humedad ${fnum(cur.relative_humidity_2m)}% · lluvia ${fnum(cur.precipitation,1)} mm · prob. de lluvia en esta hora ${fnum(sl.prob)}%<br>Viento ${fnum(cur.wind_speed_10m)} km/h · ráfagas ${fnum(cur.wind_gusts_10m)} km/h</div>
  ${badge(ev.st)}${evR?`<ul class="sub" style="margin:8px 0 0;padding-left:18px">${evR}</ul>`:''}<p class="sub" style="margin-top:8px">Condición estimada por modelo para ${esc(String(cur.time||'').slice(11,16)||'—')} h · descargada ${stamp(e.at)}</p>
  <div class="g2">${saved?'<button class="sec" disabled>✓ En mi lista</button>':`<button data-act="addQuery">＋ Agregar a mi lista</button>`}<button class="sec" data-act="queryMap">🗺️ Ver en el mapa</button></div></div>
