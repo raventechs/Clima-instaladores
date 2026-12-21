@@ -2,7 +2,11 @@
 <!--
 =====================================================================
  CLIMA PARA INSTALADORES · RavenTechs
- Versión: 2.8.0 (beta) · Fecha: 21/12/2026
+ Versión: 2.8.1 (beta) · Fecha: 21/12/2026
+
+ CAMBIOS 2.8.1
+  · Actualiza el pronóstico al abrir la app (si pasaron más de 5 min) y cada 10 min mientras está abierta.
+  · Si está lloviendo ahora (dato actual), la lluvia actual manda sobre la probabilidad pronosticada en la hora en curso: el semáforo se pone amarillo/rojo según los mm reales.
 
  CAMBIOS 2.8.0
   · Tamaño de letras y números elegible en Ajustes → Apariencia: Normal, Grande (por defecto, 15 % más) y Extra grande (30 % más). Agranda carteles del mapa, temperatura, números y tabla.
@@ -1022,7 +1026,7 @@ footer{font-size:11.5px;color:var(--muted);text-align:center;padding:6px 8px 4px
 <script type="application/json" id="appConfig">
 {
  "config": {
-  "version": "2.8.0",
+  "version": "2.8.1",
   "apiClima": "https://api.open-meteo.com/v1/forecast",
   "apiGeo": "https://geocoding-api.open-meteo.com/v1/search",
   "mapaUrl": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
@@ -1201,7 +1205,7 @@ let loading=0,lastError='',reqSeq=0;
 async function refresh(force=false){
  const list=S.lugares.slice();if(!list.length){lastError='';renderAll();return}
  /* un pronóstico guardado por una versión anterior (sin UV) también se vuelve a descargar */
- const stale=force?list:list.filter(p=>{const e=entry(p);return !e||Date.now()-e.at>15*60000||!e.data.hourly.uv_index});
+ const stale=force?list:list.filter(p=>{const e=entry(p);return !e||Date.now()-e.at>5*60000||!e.data.hourly.uv_index});
  if(!stale.length){renderAll();return}
  const seq=++reqSeq;loading++;renderStatus();
  try{await fetchWeather(force?list:stale);if(seq===reqSeq)lastError=''}
@@ -1265,6 +1269,12 @@ function slot(d,date,h,mode=extMode()){
  const m=mode==='int'?'sol':mode,f=n=>feel(at('temperature_2m',n),at('relative_humidity_2m',n),at('apparent_temperature',n),m),a=f(i),b=f(j);
  const v={prob:at('precipitation_probability',j),mm:at('precipitation',j),gust:at('wind_gusts_10m',j),wind:maxOf([at('wind_speed_10m',i),at('wind_speed_10m',j)]),code:rank(c2)>rank(c1)?c2:c1,
   heat:round(both(a.heat,b.heat,Math.max)),cold:round(both(a.cold,b.cold,Math.min)),uv:round(both(at('uv_index',i),at('uv_index',j),Math.max))};
+ /* si llueve AHORA (dato actual), manda sobre el pronóstico de la hora en curso */
+ const cu=d.current,nw=cu?nowAt(d):null;
+ if(nw&&date===nw.date&&h===Math.floor(nw.min/60)){
+  if(isNum(cu.precipitation)&&cu.precipitation>0){v.mm=Math.max(isNum(v.mm)?v.mm:0,cu.precipitation);if(cu.precipitation>=0.1)v.prob=Math.max(isNum(v.prob)?v.prob:0,100)}
+  if(isNum(cu.weather_code)&&(!isNum(v.code)||rank(cu.weather_code)>rank(v.code)))v.code=cu.weather_code;
+ }
  return Object.assign({h,temp:at('temperature_2m',i),sens:sensOf(v,at('temperature_2m',i),m),rad:at('shortwave_radiation',j)},v,evaluate(v,mode));
 }
 const worst=list=>list.reduce((a,b)=>ST[b].n>ST[a].n?b:a,'g');
@@ -2195,10 +2205,10 @@ addEventListener('online',()=>{lastError='';refresh()});
 addEventListener('offline',renderStatus);
 addEventListener('instalable',()=>{renderStatus();if(view==='ajustes')renderSettings()});
 addEventListener('appinstalled',()=>{window.__instalar=null;toast('App instalada');renderStatus()});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){autoBackup();const at=oldestAt();if(S.lugares.length&&(!at||Date.now()-at>30*60000))refresh();else renderAll()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){autoBackup();const at=oldestAt();if(S.lugares.length&&(!at||Date.now()-at>5*60000))refresh();else renderAll()}});
 matchMedia('(prefers-color-scheme: light)').addEventListener('change',()=>{if(S.tema==='auto')applyTheme()});
 let tick=0;
-setInterval(()=>{if(document.hidden||drawing)return;tick++;const at=oldestAt();if(tick%5===0&&at&&Date.now()-at>30*60000)refresh();else if(tick%10===0&&view!=='ajustes'&&$('sheet').hidden&&!document.querySelector('details[open]')&&!document.querySelector('.leaflet-popup'))renderAll();else renderStatus()},60000);
+setInterval(()=>{if(document.hidden||drawing)return;tick++;const at=oldestAt();if(tick%10===0&&at&&Date.now()-at>9*60000)refresh();else if(tick%10===5&&view!=='ajustes'&&$('sheet').hidden&&!document.querySelector('details[open]')&&!document.querySelector('.leaflet-popup'))renderAll();else renderStatus()},60000);
 
 /* ============ ARRANQUE ============ */
 applyTheme();autoBackup();fillSelects();
