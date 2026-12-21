@@ -2,7 +2,10 @@
 <!--
 =====================================================================
  CLIMA PARA INSTALADORES · RavenTechs
- Versión: 2.8.1 (beta) · Fecha: 21/12/2026
+ Versión: 2.8.2 (beta) · Fecha: 21/12/2026
+
+ CAMBIOS 2.8.2
+  · Si el dato actual confirma lluvia (0,1 mm o más), el cartel dice «Llueve» en lugar del porcentaje y el detalle muestra «Lloviendo ahora» con los mm/h reales.
 
  CAMBIOS 2.8.1
   · Actualiza el pronóstico al abrir la app (si pasaron más de 5 min) y cada 10 min mientras está abierta.
@@ -1026,7 +1029,7 @@ footer{font-size:11.5px;color:var(--muted);text-align:center;padding:6px 8px 4px
 <script type="application/json" id="appConfig">
 {
  "config": {
-  "version": "2.8.1",
+  "version": "2.8.2",
   "apiClima": "https://api.open-meteo.com/v1/forecast",
   "apiGeo": "https://geocoding-api.open-meteo.com/v1/search",
   "mapaUrl": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
@@ -1272,7 +1275,7 @@ function slot(d,date,h,mode=extMode()){
  /* si llueve AHORA (dato actual), manda sobre el pronóstico de la hora en curso */
  const cu=d.current,nw=cu?nowAt(d):null;
  if(nw&&date===nw.date&&h===Math.floor(nw.min/60)){
-  if(isNum(cu.precipitation)&&cu.precipitation>0){v.mm=Math.max(isNum(v.mm)?v.mm:0,cu.precipitation);if(cu.precipitation>=0.1)v.prob=Math.max(isNum(v.prob)?v.prob:0,100)}
+  if(isNum(cu.precipitation)&&cu.precipitation>0){v.mm=Math.max(isNum(v.mm)?v.mm:0,cu.precipitation);if(cu.precipitation>=0.1)v.rainNow=true}
   if(isNum(cu.weather_code)&&(!isNum(v.code)||rank(cu.weather_code)>rank(v.code)))v.code=cu.weather_code;
  }
  return Object.assign({h,temp:at('temperature_2m',i),sens:sensOf(v,at('temperature_2m',i),m),rad:at('shortwave_radiation',j)},v,evaluate(v,mode));
@@ -1287,6 +1290,7 @@ function summarize(slots){
   mm:slots.every(s=>isNum(s.mm))?slots.reduce((a,s)=>a+s.mm,0):null,
   /* peso de lo adverso: cada aviso amarillo suma 1 y cada rojo 10, por hora */
   pen:slots.reduce((a,s)=>a+s.reasons.reduce((b,r)=>b+(r.lvl==='r'?10:1),0),0),
+  rainNow:slots.some(s=>s.rainNow),
   missing:slots.some(s=>s.st==='u'||s.missing)};
 }
 const dec1=v=>String(v).replace('.',',');
@@ -1394,7 +1398,7 @@ function glance(p){
  const lvl=(...ks)=>{const r=s.reasons.filter(r=>ks.includes(r.k));return r.some(r=>r.lvl==='r')?'r':r.length?'y':''};
  const items=[];
  if(mode!=='int')items.push({i:'☀️',v:fnum(s.uv),l:lvl('uv'),t:'UV'});
- items.push({i:lvl('code')==='r'?'⛈':'🌧',v:fnum(s.prob)+'%',l:lvl('prob','mm','code'),t:'lluvia'});
+ items.push({i:lvl('code')==='r'?'⛈':'🌧',v:s.rainNow?'Llueve':fnum(s.prob)+'%',l:lvl('prob','mm','code'),t:'lluvia'});
  items.push({i:'💨',v:fnum(s.gust),l:lvl('gust'),t:'ráfagas',u:' km/h'});
  /* bajo el límite amarillo no se muestra en la etiqueta (sí en el detalle); sin dato se deja a la vista */
  items.forEach(x=>{x.q=!x.l&&!/—|\?/.test(x.v)});
@@ -1829,7 +1833,7 @@ function renderQuery(){
  el.innerHTML=`${Q.error?`<div class="banner r"><span>${esc(Q.error)} Datos guardados del ${stamp(e.at)}.</span></div>`:''}<div class="card"><h2>${esc(p.nombre)}</h2><p class="sub">${esc(p.region)}</p>
  <div class="banner ${c.k==='out'?'y':''}"><span><b>${c.k==='in'?'● Dentro de tu cobertura':c.k==='out'?'○ Fuera de tu cobertura':'Cobertura sin definir'}</b><br>${esc(c.k==='ref'?'Dibujá una zona para saber si queda dentro o fuera.':c.txt)}</span></div>
  <div class="now">${icon(cur.weather_code)} ${fnum(cur.temperature_2m)}°C${tsHas(cur.temperature_2m,sensOf(f,cur.temperature_2m,extMode()))?` (${fnum(sensOf(f,cur.temperature_2m,extMode()))})`:''}</div><div>${esc(wxName(cur.weather_code))} · sensación ${MODO[extMode()]} ${fnum(sensOf(f,cur.temperature_2m,extMode()))}°C · UV ${fnum(sl.uv)}</div>
- <div class="sub" style="margin:5px 0">Humedad ${fnum(cur.relative_humidity_2m)}% · lluvia ${fnum(cur.precipitation,1)} mm · prob. de lluvia en esta hora ${fnum(sl.prob)}%<br>Viento ${fnum(cur.wind_speed_10m)} km/h · ráfagas ${fnum(cur.wind_gusts_10m)} km/h</div>
+ <div class="sub" style="margin:5px 0">${isNum(cur.precipitation)&&cur.precipitation>=0.1?'<b>🌧 Lloviendo ahora · '+fnum(cur.precipitation,1)+' mm/h</b> · ':''}Humedad ${fnum(cur.relative_humidity_2m)}% · lluvia ${fnum(cur.precipitation,1)} mm · prob. de lluvia en esta hora ${fnum(sl.prob)}%<br>Viento ${fnum(cur.wind_speed_10m)} km/h · ráfagas ${fnum(cur.wind_gusts_10m)} km/h</div>
  ${badge(ev.st)}${evR?`<ul class="sub" style="margin:8px 0 0;padding-left:18px">${evR}</ul>`:''}<p class="sub" style="margin-top:8px">Condición estimada por modelo para ${esc(String(cur.time||'').slice(11,16)||'—')} h · descargada ${stamp(e.at)}</p>
  <div class="g2">${saved?'<button class="sec" disabled>✓ En mi lista</button>':`<button data-act="addQuery">＋ Agregar a mi lista</button>`}<button class="sec" data-act="queryMap">🗺️ Ver en el mapa</button></div></div>
  <div class="card"><h2>Ventanas de trabajo en ${esc(p.nombre)}</h2>${days}</div>`;
