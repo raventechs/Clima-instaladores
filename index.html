@@ -2,7 +2,10 @@
 <!--
 =====================================================================
  CLIMA PARA INSTALADORES · RavenTechs
- Versión: 2.7.1 (beta) · Fecha: 18/12/2026
+ Versión: 2.8.0 (beta) · Fecha: 21/12/2026
+
+ CAMBIOS 2.8.0
+  · Tamaño de letras y números elegible en Ajustes → Apariencia: Normal, Grande (por defecto, 15 % más) y Extra grande (30 % más). Agranda carteles del mapa, temperatura, números y tabla.
 
  CAMBIOS 2.7.1
   · Cartel del mapa: una sola cifra de temperatura. La sensación entre paréntesis es la que manda en el semáforo (🔥 calor o ❄️ frío cuando pasa el límite, con su color); ya no hay un segundo número aparte.
@@ -832,10 +835,10 @@ h2{font-size:16px;margin:0 0 10px}h3{font-size:14px;margin:14px 0 7px}
 .pin{display:flex;align-items:center;gap:4px;width:max-content;max-width:150px;transform:translate(-50%,-50%);background:var(--panel);color:var(--txt);border:2px solid var(--u);border-radius:99px;padding:3px 9px 3px 4px;font:700 11.5px system-ui;box-shadow:0 3px 10px #0008;white-space:nowrap}
 .pin em{font-style:normal;overflow:hidden;text-overflow:ellipsis}.pin.g{border-color:var(--g)}.pin.y{border-color:var(--y)}.pin.r{border-color:var(--r)}.pin.out{border-style:dashed}.pin.mini{padding:2px}.pin.top{box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 55%,transparent),0 3px 10px #0008;z-index:2}
 .mapq{position:absolute;left:9px;top:9px;z-index:450;background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:99px;padding:5px 11px;min-height:34px;font:700 12px system-ui;box-shadow:0 3px 10px #0007}.mapq.on{border-color:var(--accent2)}.mapq{display:flex;align-items:center;padding:0;overflow:hidden;max-width:calc(100% - 72px)}.mapq[hidden]{display:none}.mapq button,.mapq select{background:transparent;color:inherit;border:0;border-radius:0;min-height:34px;padding:0 10px;font:700 12px system-ui}.mapq select{min-width:0;flex:1 1 auto;padding:0 4px;text-overflow:ellipsis;cursor:pointer}.mapq select option,.mapq select optgroup{color:#111;background:#fff;font:600 14px system-ui}.mapq .qi{padding-left:11px}.mapq .qx{padding:0 11px 0 6px}.mapq:not(.on) select,.mapq:not(.on) .qi,.mapq:not(.on) .qx{display:none}.mapq.on .qtog{display:none}.mapwrap.full .mapq{display:none}
-@media(max-width:879px){#map{height:max(340px,60vh)}.mapwrap.q:not(.full) #map{height:max(400px,66vh)}}.mapq:not([hidden])~.mapmsg{top:50px}.mapwrap.full .mapq:not([hidden])~.mapmsg{top:calc(9px + env(safe-area-inset-top))}.qc.slim{height:34px}.qc.slim em{line-height:26px}.mapmsg{pointer-events:none}
+@media(max-width:879px){#map{height:max(340px,60vh)}.mapwrap.q:not(.full) #map{height:max(400px,66vh)}}.mapq:not([hidden])~.mapmsg{top:50px}.mapwrap.full .mapq:not([hidden])~.mapmsg{top:calc(9px + env(safe-area-inset-top))}.qc.slim{height:calc(34px*var(--sz,1))}.qc.slim em{line-height:calc(26px*var(--sz,1))}.mapmsg{pointer-events:none}
 .qk{position:relative;width:0;height:0}.qk .qd{position:absolute;left:-15px;top:-15px;display:block;width:30px;height:30px;border-radius:50%;background:var(--panel);box-shadow:0 2px 8px #0009}.qk .qd .dot{width:30px;height:30px;font-size:17px;border-width:2px}.qk.top .qd{box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 55%,transparent),0 2px 8px #0009}
-.qc{position:absolute;box-sizing:border-box;height:54px;overflow:hidden;background:var(--panel);color:var(--txt);border:4px solid var(--u);border-radius:12px;padding:0 3px;font:700 14px/19px system-ui;text-align:center;white-space:nowrap;box-shadow:0 3px 10px #0008}.qc.g{border-color:var(--g)}.qc.y{border-color:var(--y)}.qc.r{border-color:var(--r)}.qc.out{border-style:dashed}
-.qc em{display:block;font-style:normal;overflow:hidden;text-overflow:ellipsis}.qc div{display:flex;justify-content:center;gap:5px}.qc.tall{white-space:normal}.qc.tall div{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:4px 5px;margin-top:3px}.qc.tall div:has(span:nth-child(3)){grid-template-columns:1fr 1fr}.qc.tall span{text-align:center;line-height:21px;padding:0 2px}.qc span{border-radius:4px;padding:0 2px}.qc span.y{background:var(--y-bg);color:var(--y);box-shadow:inset 0 0 0 1px var(--y)}.qc span.r{background:var(--r-bg);color:var(--r);box-shadow:inset 0 0 0 1px var(--r)}
+.qc{position:absolute;box-sizing:border-box;height:calc(54px*var(--sz,1));overflow:hidden;background:var(--panel);color:var(--txt);border:4px solid var(--u);border-radius:12px;padding:0 3px;font-weight:700;font-size:calc(14px*var(--sz,1));line-height:calc(19px*var(--sz,1));font-family:system-ui;text-align:center;white-space:nowrap;box-shadow:0 3px 10px #0008}.qc.g{border-color:var(--g)}.qc.y{border-color:var(--y)}.qc.r{border-color:var(--r)}.qc.out{border-style:dashed}
+.qc em{display:block;font-style:normal;overflow:hidden;text-overflow:ellipsis}.qc div{display:flex;justify-content:center;gap:5px}.qc.tall{white-space:normal}.qc.tall div{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:4px 5px;margin-top:3px}.qc.tall div:has(span:nth-child(3)){grid-template-columns:1fr 1fr}.qc.tall span{text-align:center;line-height:calc(21px*var(--sz,1));padding:0 2px}.qc span{border-radius:4px;padding:0 2px}.qc span.y{background:var(--y-bg);color:var(--y);box-shadow:inset 0 0 0 1px var(--y)}.qc span.r{background:var(--r-bg);color:var(--r);box-shadow:inset 0 0 0 1px var(--r)}
 .vtx{width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:#30d6a0;border:3px solid #fff;box-shadow:0 1px 6px #000a}
 .vtx.mid{width:16px;height:16px;margin:-8px 0 0 -8px;background:#fff;border:3px solid #30d6a0;opacity:.85}
 .leaflet-container{font:13px system-ui}.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--panel);color:var(--txt)}
@@ -852,7 +855,7 @@ h2{font-size:16px;margin:0 0 10px}h3{font-size:14px;margin:14px 0 7px}
 .hero strong{font-size:19px;display:block;line-height:1.2}.hero .win{font-size:15px;font-weight:650}
 .hero ul{margin:8px 0 0;padding-left:18px;font-size:13px}.hero li{margin:3px 0}
 .metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:11px}
-.metric{background:var(--panel);border-radius:11px;padding:7px 3px;text-align:center}.metric b{display:block;font-size:16px}.metric span{font-size:10.5px;color:var(--muted);display:block;line-height:1.2}
+.metric{background:var(--panel);border-radius:11px;padding:7px 3px;text-align:center}.metric b{display:block;font-size:calc(16px*var(--sz,1))}.metric span{font-size:calc(10.5px*var(--sz,1));color:var(--muted);display:block;line-height:1.2}
 .loc{border:1px solid var(--line);border-radius:14px;padding:11px;margin-top:8px;background:var(--panel2)}
 .lhead{display:flex;gap:8px;align-items:center}.lname{flex:1;min-width:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rank{width:24px;height:24px;border-radius:8px;background:var(--panel);border:1px solid var(--line);display:grid;place-items:center;font-size:12px;font-weight:800;flex:none}
@@ -876,8 +879,8 @@ details summary{cursor:pointer;font-size:12.5px;color:var(--muted);padding:8px 0
 .chart{margin-top:6px}.chart svg{width:100%;height:auto;display:block;touch-action:pan-y;overflow:visible}
 .chead h2{margin:0}.read{font-size:12px;color:var(--muted);min-height:18px;margin:3px 0 4px}
 .ax{font:10px system-ui;fill:var(--muted)}.grid{stroke:var(--line);stroke-width:1}.thr{stroke-width:1.3;stroke-dasharray:5 4}
-.tw{overflow-x:auto;margin:0 -6px}table{width:100%;border-collapse:collapse;font-size:12.5px}th,td{text-align:center;padding:8px 3px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:11px;font-weight:650}td:first-child{white-space:nowrap}td small{color:var(--muted);display:block;font-size:10.5px}
-.now{font-size:34px;font-weight:800;margin:6px 0}
+.tw{overflow-x:auto;margin:0 -6px}table{width:100%;border-collapse:collapse;font-size:calc(12.5px*var(--sz,1))}th,td{text-align:center;padding:8px 3px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:calc(11px*var(--sz,1));font-weight:650}td:first-child{white-space:nowrap}td small{color:var(--muted);display:block;font-size:10.5px}
+.now{font-size:calc(34px*var(--sz,1));font-weight:800;margin:6px 0}
 nav{position:fixed;left:0;right:0;bottom:0;z-index:700;display:grid;grid-template-columns:repeat(5,1fr);background:var(--panel);border-top:1px solid var(--line);padding:5px 4px calc(5px + env(safe-area-inset-bottom))}
 nav button{background:none;color:var(--muted);font-size:11px;padding:3px 0;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
 nav button i{font-style:normal;font-size:21px;padding:0 14px;border-radius:99px}nav button.on{color:var(--txt)}nav button.on i{background:color-mix(in srgb,var(--accent) 30%,transparent)}
@@ -1019,7 +1022,7 @@ footer{font-size:11.5px;color:var(--muted);text-align:center;padding:6px 8px 4px
 <script type="application/json" id="appConfig">
 {
  "config": {
-  "version": "2.7.1",
+  "version": "2.8.0",
   "apiClima": "https://api.open-meteo.com/v1/forecast",
   "apiGeo": "https://geocoding-api.open-meteo.com/v1/search",
   "mapaUrl": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
@@ -1053,6 +1056,8 @@ const COLORS=['#30d6a0','#3e8cff','#f5a524','#c77dff','#ff6f91','#35c4e8'];
 const ST={g:{t:'Favorable',i:'✓',n:0},y:{t:'Condicionado',i:'!',n:1},u:{t:'Sin datos',i:'?',n:2},r:{t:'Evitar exteriores',i:'✕',n:3}};
 const WX={0:'Despejado',1:'Mayormente despejado',2:'Parcialmente nublado',3:'Nublado',45:'Niebla',48:'Niebla con escarcha',51:'Llovizna leve',53:'Llovizna',55:'Llovizna intensa',56:'Llovizna helada',57:'Llovizna helada intensa',61:'Lluvia leve',63:'Lluvia',65:'Lluvia intensa',66:'Lluvia helada',67:'Lluvia helada intensa',71:'Nevada leve',73:'Nevada',75:'Nevada intensa',77:'Granos de nieve',80:'Chaparrones leves',81:'Chaparrones',82:'Chaparrones fuertes',85:'Chaparrones de nieve',86:'Chaparrones de nieve fuertes',95:'Tormenta',96:'Tormenta con granizo',99:'Tormenta con granizo fuerte'};
 const SEVERE=[56,57,65,66,67,75,82,86];
+/* tamaño de letras y números: Normal 100 %, Grande 115 % (por defecto), Extra grande 130 % */
+const SZ=()=>({normal:1,grande:1.15,xl:1.3}[S&&S.tam]||1.15);
 const esExt=()=>S.tarea!=='int';
 /* modo con el que se evalúa el trabajo exterior (en "Interior" se muestra el más exigente) */
 const extMode=()=>S.tarea==='sombra'?'sombra':'sol';
@@ -1084,7 +1089,7 @@ addEventListener('unhandledrejection',e=>logError('promesa',e.reason));
 function toast(msg,ms=2800){const t=$('toast');t.textContent=msg;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,ms)}
 
 /* ============ ESTADO Y GUARDADO ============ */
-const defaults=()=>({v:2,negocio:'',instalador:'',llegada:'08:30',duracion:3,fin:'18:00',tarea:'sol',vista3h:true,perfil:'normal',limites:{...PRESETS.normal},tema:'auto',zonas:[],lugares:[],filtro:'all',recientes:[]});
+const defaults=()=>({v:2,negocio:'',instalador:'',llegada:'08:30',duracion:3,fin:'18:00',tarea:'sol',tam:'grande',vista3h:true,perfil:'normal',limites:{...PRESETS.normal},tema:'auto',zonas:[],lugares:[],filtro:'all',recientes:[]});
 const okCoord=(la,lo)=>isNum(la)&&isNum(lo)&&Math.abs(la)<=90&&Math.abs(lo)<=180;
 const str=(s,n=80)=>typeof s==='string'?s.slice(0,n):'';
 const okId=i=>typeof i==='string'&&/^[a-z0-9_-]{1,40}$/i.test(i);
@@ -1103,6 +1108,7 @@ function sanitize(src){
  if(PRESETS[s.perfil])s.limites={...PRESETS[s.perfil]};
  else if(src.limites)for(const k in s.limites)if(isNum(src.limites[k])&&src.limites[k]>=-30&&src.limites[k]<=200)s.limites[k]=src.limites[k];
  if(['auto','dark','light'].includes(src.tema))s.tema=src.tema;
+ if(['normal','grande','xl'].includes(src.tam))s.tam=src.tam;
  s.lugares=(Array.isArray(src.lugares)?src.lugares:[]).map(cleanPlace).filter(Boolean).slice(0,CONFIG.maxLugares);
  s.zonas=(Array.isArray(src.zonas)?src.zonas:[]).map((z,i)=>{if(!z||!Array.isArray(z.puntos))return null;
   const puntos=z.puntos.filter(p=>Array.isArray(p)&&okCoord(Number(p[0]),Number(p[1]))).map(p=>[Number(p[0]),Number(p[1])]).slice(0,300);
@@ -1388,7 +1394,7 @@ function glance(p){
  const hEnd=h0+len,period=(!w&&today?'Próx. 3 h':dayName(date,true))+' · '+pad(h0)+'–'+pad(hEnd>24?hEnd%24:hEnd)+' h';
  return {st:s.st,items,period,today,tempTxt:tTxt};
 }
-const textW=(()=>{const c=document.createElement('canvas').getContext('2d');return t=>{if(!c)return t.length*7;c.font='700 14px system-ui';return c.measureText(t).width}})();
+const textW=(()=>{const c=document.createElement('canvas').getContext('2d');return t=>{if(!c)return t.length*7;c.font='700 '+(14*SZ())+'px system-ui';return c.measureText(t).width}})();
 /* busca lugar para la etiqueta alrededor del punto, sin pisar nada */
 function freeSpot(pt,w,h,taken,size){
  const g=17,l=pt.x-15,c=pt.x-w/2,r=pt.x+15-w,up=pt.y-h-g,down=pt.y+g,mid=pt.y-h/2;
@@ -1453,11 +1459,11 @@ function drawMapLayers(an){
    const z=map.getZoom(),k=z>=12?1:z>=11?.9:z>=10?.8:.7,fs=(w,h)=>freeSpot(pt,Math.ceil(w*k),Math.ceil(h*k),taken,size);
    const vis=g.items.filter(x=>!x.q),alertas=vis.filter(x=>!x.temp||x.l),vw=vis.reduce((a,x)=>a+textW(x.i+x.v)+10,8)+10,w=Math.ceil(Math.max(vw,Math.min(textW(p.nombre)+26,150),84));
    let box;
-   if(!alertas.length){box=fs(Math.min(textW(p.nombre+' ✓ '+g.tempTxt)+30,210),34);if(box)box.slim=box.ok=true} /* todo en verde: nombre, ✓ y temperatura */
-   else{box=fs(w,54);
+   if(!alertas.length){box=fs(Math.min(textW(p.nombre+' ✓ '+g.tempTxt)+30,210*SZ()),34*SZ());if(box)box.slim=box.ok=true} /* todo en verde: nombre, ✓ y temperatura */
+   else{box=fs(w,54*SZ());
     /* si el cartel ancho no entra, se prueba uno angosto y alto (nombre arriba, valores en dos columnas) */
-    if(!box){const mw=vis.reduce((a,x)=>Math.max(a,textW(x.i+x.v)+10),0),cols=vis.length>2?2:1,rows=Math.ceil(vis.length/cols),tw=Math.ceil(Math.max(Math.min(textW(p.nombre)+26,150),cols*mw+(cols-1)*5+12,84)),th=8+19+4+rows*21+(rows-1)*4+3;box=fs(tw,th);if(box)box.tall=true}
-    if(!box){box=fs(Math.ceil(vw),34);if(box)box.slim=true}}
+    if(!box){const mw=vis.reduce((a,x)=>Math.max(a,textW(x.i+x.v)+10),0),cols=vis.length>2?2:1,rows=Math.ceil(vis.length/cols),tw=Math.ceil(Math.max(Math.min(textW(p.nombre)+26,150),cols*mw+(cols-1)*5+12,84)),th=Math.ceil((8+19+4+rows*21+(rows-1)*4+3)*SZ());box=fs(tw,th);if(box)box.tall=true}
+    if(!box){box=fs(Math.ceil(vw),34*SZ());if(box)box.slim=true}}
    if(box)box.k=k;
    if(box)taken.push(box);ic=glanceIcon(g,p.nombre,cls,pt,box);
   }else ic=pinIcon(st,p.nombre,cls,hit);
@@ -1845,7 +1851,8 @@ function renderSettings(){
  <div class="card"><h2>🚦 Límites del semáforo</h2><div class="seg">${[['normal','Normal'],['altura','Altura'],['propio','Propio']].map(([v,t])=>`<button data-act="profile" data-v="${v}" class="${S.perfil===v?'on':''}">${t}</button>`).join('')}</div>
   <p class="sub">“Altura” es más estricto con lluvia y ráfagas, pensado para escalera o techo. A pleno sol cuentan la sensación térmica y el UV; con sombra, el índice de calor; en interior, solo el traslado. Son criterios orientativos que podés ajustar; no son una norma de seguridad.</p>
   <details ${S.perfil==='propio'?'open':''}><summary>Ver y ajustar valores</summary>${Object.entries(LBL).map(([k,[t,u,s]])=>`<div class="stepper"><span>${t}</span><button class="sec" data-act="step" data-k="${k}" data-s="${-s}" aria-label="Bajar ${t}">−</button><output>${String(S.limites[k]).replace('.',',')}${u}</output><button class="sec" data-act="step" data-k="${k}" data-s="${s}" aria-label="Subir ${t}">+</button></div>`).join('')}</details></div>
- <div class="card"><h2>🎨 Apariencia</h2><div class="seg" style="margin:0">${[['auto','Automático'],['light','Claro ☀️'],['dark','Oscuro 🌙']].map(([v,t])=>`<button data-act="setTheme" data-v="${v}" class="${S.tema===v?'on':''}">${t}</button>`).join('')}</div></div>
+ <div class="card"><h2>🎨 Apariencia</h2><div class="seg" style="margin:0">${[['auto','Automático'],['light','Claro ☀️'],['dark','Oscuro 🌙']].map(([v,t])=>`<button data-act="setTheme" data-v="${v}" class="${S.tema===v?'on':''}">${t}</button>`).join('')}</div>
+  <h3 style="font-size:14px;margin:14px 0 6px">🔠 Tamaño de letras y números</h3><div class="seg" style="margin:0">${[['normal','Normal'],['grande','Grande'],['xl','Extra grande']].map(([v,t])=>`<button data-act="setTam" data-v="${v}" class="${S.tam===v?'on':''}">${t}</button>`).join('')}</div><p class="sub">Agranda los carteles del mapa, la temperatura, los números y la tabla. En el mapa, si un cartel grande no entra, se muestra más chico o solo con el color.</p></div>
  <div class="card"><h2>📲 App en el celular</h2>${standalone?'<p class="sub">✓ Ya la estás usando instalada.</p>':'<button style="width:100%" data-act="install">Instalar app</button><p class="sub" style="margin:8px 0 0">Si no aparece el aviso: en Chrome tocá ⋮ y elegí “Instalar app” o “Agregar a pantalla principal”.</p>'}<a class="btn" style="margin-top:8px" href="ayuda/index.html">📖 Instructivo</a></div>
  ${tarjetaZonas()}
  ${tarjetaLugares()}
@@ -1881,7 +1888,7 @@ async function demoOn(){
 }
 function demoOff(){S.lugares=S.lugares.filter(p=>!p._demo);S.zonas=S.zonas.filter(z=>!z._demo);save();selDate=null;renderAll();toast('Ejemplo quitado. Tus datos siguen igual.')}
 async function copy(text){try{await navigator.clipboard.writeText(text);toast('Copiado')}catch(e){const t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();const ok=document.execCommand('copy');t.remove();toast(ok?'Copiado':'No se pudo copiar')}}
-function applyTheme(){let t=S.tema;if(t==='auto')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.dataset.theme=t;document.querySelector('meta[name=theme-color]').content=t==='light'?'#eef2f8':'#0b1220'}
+function applyTheme(){document.documentElement.style.setProperty('--sz',SZ());let t=S.tema;if(t==='auto')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.dataset.theme=t;document.querySelector('meta[name=theme-color]').content=t==='light'?'#eef2f8':'#0b1220'}
 
 /* ============ NAVEGACIÓN Y EVENTOS ============ */
 let view='mapa';
@@ -2128,6 +2135,7 @@ const ACT={
  copiarId:()=>{if(cuenta)copy(cuenta.uid)},
  refresh:()=>{refresh(true);if(view==='consulta'&&Q)consult(Q.place)},
  theme:()=>{S.tema=document.documentElement.dataset.theme==='dark'?'light':'dark';save();applyTheme();if(view==='ajustes')renderSettings()},
+ setTam:b=>{S.tam=b.dataset.v;save();applyTheme();renderAll();renderSettings()},
  setTheme:b=>{S.tema=b.dataset.v;save();applyTheme();renderSettings()},
  addPlace:()=>addSheet(),drawZone:()=>startDraw(),locate,fit:fitAll,
  vista3h:()=>{S.vista3h=!S.vista3h;save();map.closePopup();$('mapwrap').classList.toggle('q',S.vista3h);map.invalidateSize();renderAll()},
